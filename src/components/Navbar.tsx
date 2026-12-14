@@ -1,4 +1,4 @@
-import { Github, Moon, Package, Sun } from 'lucide-react';
+import { Github, Moon, Package, Star, Sun } from 'lucide-react';
 import { PKG } from '../brand';
 import { BrandLogo } from './BrandLogo';
 
@@ -24,6 +24,14 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
           <BrandLogo />
           <span className="hidden h-5 w-px bg-line-strong sm:block" aria-hidden />
           <span className="hidden font-mono text-xs text-muted sm:block">{PKG.name}</span>
+          <a
+            href={PKG.releases}
+            target="_blank"
+            rel="noreferrer"
+            className="hidden rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-accent transition hover:border-accent sm:inline-block"
+          >
+            v{PKG.version}
+          </a>
         </div>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Sections">
@@ -50,8 +58,16 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
           <a href={PKG.npm} target="_blank" rel="noreferrer" className={iconBtn} aria-label="npm package">
             <Package className="h-4 w-4" />
           </a>
-          <a href={PKG.repo} target="_blank" rel="noreferrer" className={iconBtn} aria-label="GitHub repository">
-            <Github className="h-4 w-4" />
+          <a
+            href={PKG.repo}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-fg transition hover:border-accent hover:text-accent"
+            aria-label="Star img-upload-kit on GitHub"
+          >
+            <Github className="h-3.5 w-3.5" />
+            <Star className="h-3.5 w-3.5 text-amber-400" />
+            <span className="hidden sm:inline">Star</span>
           </a>
         </div>
       </div>

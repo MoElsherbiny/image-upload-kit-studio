@@ -1,12 +1,15 @@
-import { BookOpen, Github, Package } from 'lucide-react';
+import { BookOpen, Github, Package, ShieldCheck, Tag } from 'lucide-react';
 import { BRAND, PKG } from '../brand';
 import { BrandLogo } from './BrandLogo';
 
 const STEPS = [
-  { title: 'Install', code: `npm i ${PKG.name} sharp` },
   {
-    title: 'Add the route',
-    code: `export const { POST, DELETE } = createUploadHttpHandler({\n  uploader,\n  authorize: ({ request }) => Boolean(request.headers.get('cookie')),\n});`,
+    title: 'Scaffold with CLI',
+    code: `npx ${PKG.name}@latest init\nnpx ${PKG.name} doctor`,
+  },
+  {
+    title: 'Wire the secure route',
+    code: `export const { POST, DELETE } = createUploadHttpHandler({\n  uploader,\n  maxBodyBytes: 15 * 1024 * 1024,\n  authorize: async ({ request }) => Boolean(request.headers.get('cookie')),\n});`,
   },
   {
     title: 'Drop in the UI',
@@ -48,6 +51,8 @@ export function Footer() {
         </div>
         <nav className="flex flex-wrap items-center justify-center gap-5" aria-label="Project links">
           <a href={PKG.docs} target="_blank" rel="noreferrer" className={linkCls}><BookOpen className="h-4 w-4" /> Docs</a>
+          <a href={PKG.security} target="_blank" rel="noreferrer" className={linkCls}><ShieldCheck className="h-4 w-4" /> Security</a>
+          <a href={PKG.releases} target="_blank" rel="noreferrer" className={linkCls}><Tag className="h-4 w-4" /> v{PKG.version}</a>
           <a href={PKG.npm} target="_blank" rel="noreferrer" className={linkCls}><Package className="h-4 w-4" /> npm</a>
           <a href={PKG.repo} target="_blank" rel="noreferrer" className={linkCls}><Github className="h-4 w-4" /> GitHub</a>
         </nav>

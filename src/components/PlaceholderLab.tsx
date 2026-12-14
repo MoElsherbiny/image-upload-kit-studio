@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { decodeBlurHashToDataURL, type UploadedImageData } from 'img-upload-kit';
+import type { UploadedImageData } from 'img-upload-kit';
+import { decodeBlurHashToDataURL, isBlurhashValid } from 'img-upload-kit/blur';
 import { createFallbackBlurSvg } from 'img-upload-kit/react';
 import { Copy } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -19,7 +20,7 @@ export function PlaceholderLab({ image }: PlaceholderLabProps) {
     const hash = image.blurHash ?? '';
     const lqipBytes = image.blurDataUrl ? new TextEncoder().encode(image.blurDataUrl).length : 0;
     const fallbackSvg = createFallbackBlurSvg(image.blurColor);
-    const decodedHash = hash ? decodeBlurHashToDataURL(hash, 32, 32) : null;
+    const decodedHash = hash && isBlurhashValid(hash) ? decodeBlurHashToDataURL(hash, 32, 32) : null;
 
     return [
       {

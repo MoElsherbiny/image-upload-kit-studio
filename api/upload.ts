@@ -66,6 +66,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   const httpHandler = createUploadHttpHandler({
     uploader,
+    maxBodyBytes: 15 * 1024 * 1024,
     authorize: ({ action, request }) =>
       (action === 'upload' || action === 'delete') && Boolean(request.url),
     allowClientBucketOverride: true,
@@ -76,6 +77,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       format: true,
       quality: true,
       aspectRatio: true,
+    },
+    onError: (error, ctx) => {
+      console.error(`[studio:upload:${ctx.action}]`, error);
     },
   });
 
@@ -116,12 +120,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     const text = await webRes.text();
     res.end(text);
   } catch (err) {
+    console.error('[studio:api/upload]', err);
     res.statusCode = 500;
     res.setHeader('Content-Type', 'application/json');
-    res.end(
-      JSON.stringify({
-        error: err instanceof Error ? err.message : 'Unexpected upload error',
-      }),
-    );
+    res.end(JSON.stringify({ error: 'Internal server error' }));
   }
 }
