@@ -10,10 +10,12 @@ export const BRAND = {
 /** The published npm package (import paths match the live unscoped npm package). */
 export const PKG = {
   name: 'img-upload-kit',
-  version: '2.2.2',
+  version: '2.3.0',
   npm: 'https://www.npmjs.com/package/img-upload-kit',
   repo: 'https://github.com/MoElsherbiny/image-upload-kit',
   docs: 'https://github.com/MoElsherbiny/image-upload-kit#readme',
+  releases: 'https://github.com/MoElsherbiny/image-upload-kit/releases/tag/v2.3.0',
+  security: 'https://github.com/MoElsherbiny/image-upload-kit/blob/main/docs/SECURITY_GUIDE.md',
 } as const;
 
 export const INSTALL_COMMANDS = {

@@ -13,7 +13,7 @@ interface HeroProps {
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
 
 export function Hero({ activeImage }: HeroProps) {
-  const [pm, setPm] = useState<PackageManager>('npm');
+  const [pm, setPm] = useState<PackageManager>('cli');
   const [copied, setCopied] = useState(false);
   const lqipBytes = activeImage.blurDataUrl ? new TextEncoder().encode(activeImage.blurDataUrl).length : 0;
   const savings = savingsPercent(activeImage);
@@ -76,9 +76,9 @@ export function Hero({ activeImage }: HeroProps) {
         </h1>
 
         <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-          Sharp AVIF/WebP optimization, presigned direct-to-storage uploads, instant blur-up placeholders, and ready-made
-          upload UI for React, Vue, Angular, and React Native — in one package. Pick a landscape or upload your own photo
-          below and watch every layer respond live.
+          Zero runtime dependencies. Sharp AVIF/WebP optimization, presigned &amp; resumable uploads, instant 4-layer
+          blur-up placeholders, and ready-made upload UI for React, Vue, Angular, and React Native — in one package.
+          Pick a landscape or upload your own photo below and watch every layer respond live.
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">

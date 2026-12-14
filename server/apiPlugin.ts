@@ -10,6 +10,7 @@ import {
 } from 'img-upload-kit';
 import {
   createImageUploader,
+  createMemoryTransformCache,
   createUploadHttpHandler,
 } from 'img-upload-kit/server';
 import {
@@ -136,10 +137,12 @@ export function imageUploadKitServerPlugin(): Plugin {
     presets: studioPresets,
     includeBlurHash: true,
     concurrency: 2,
+    transformCache: createMemoryTransformCache({ maxEntries: 64 }),
   });
 
   const httpHandler = createUploadHttpHandler({
     uploader,
+    maxBodyBytes: 15 * 1024 * 1024,
     authorize: ({ action, request }) =>
       (action === 'upload' || action === 'delete') && Boolean(request.url),
     allowClientBucketOverride: true,
@@ -150,6 +153,9 @@ export function imageUploadKitServerPlugin(): Plugin {
       format: true,
       quality: true,
       aspectRatio: true,
+    },
+    onError: (error, ctx) => {
+      console.error(`[studio:dev:${ctx.action}]`, error);
     },
   });
 
@@ -231,13 +237,10 @@ export function imageUploadKitServerPlugin(): Plugin {
           return;
         }
       } catch (err) {
+        console.error('[studio:vite-api]', err);
         res.statusCode = 500;
         res.setHeader('Content-Type', 'application/json');
-        res.end(
-          JSON.stringify({
-            error: err instanceof Error ? err.message : 'Unexpected server error',
-          }),
-        );
+        res.end(JSON.stringify({ error: 'Internal server error' }));
         return;
       }
 

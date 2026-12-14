@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { decodeBlurHashToDataURL, type UploadedImageData } from 'img-upload-kit';
+import type { UploadedImageData } from 'img-upload-kit';
+import { decodeBlurHashToDataURL, isBlurhashValid } from 'img-upload-kit/blur';
 import { AnimatedImage, createFallbackBlurSvg } from 'img-upload-kit/react';
 import { AlertTriangle, CheckCircle2, Code2, Layers, Loader2, RotateCcw, Zap } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -83,7 +84,7 @@ export function ImageStageOutput(props: ImageStageOutputProps) {
     const hash =
       image.blurHash && (placeholderMode === 'auto' || placeholderMode === 'blurhash') ? image.blurHash : null;
     const colorOnlySvg = colorPlaceholder === 'gradient' ? createFallbackBlurSvg(image.blurColor) : null;
-    const preview = lqip ?? (hash ? decodeBlurHashToDataURL(hash, 32, 32) : null) ?? colorOnlySvg;
+    const preview = lqip ?? (hash && isBlurhashValid(hash) ? decodeBlurHashToDataURL(hash, 32, 32) : null) ?? colorOnlySvg;
     return { lqip, hash, preview };
   }, [image, placeholderMode, colorPlaceholder]);
 

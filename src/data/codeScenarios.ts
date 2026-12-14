@@ -18,24 +18,6 @@ export type ScenarioId = 'animated-image' | 'upload-route' | 'upload-ui';
 
 export const STUDIO_PRESETS: Record<StudioPresetName, UploadPresetConfig> = {
   ...STANDARD_PRESETS,
-  square: (STANDARD_PRESETS as Record<string, UploadPresetConfig>).square ?? {
-    folder: 'squares',
-    maxDimensions: { width: 1600, height: 1600 },
-    maxSizeMB: 12,
-    quality: 88,
-  },
-  portrait: (STANDARD_PRESETS as Record<string, UploadPresetConfig>).portrait ?? {
-    folder: 'portraits',
-    maxDimensions: { width: 1080, height: 1350 },
-    maxSizeMB: 12,
-    quality: 86,
-  },
-  story: (STANDARD_PRESETS as Record<string, UploadPresetConfig>).story ?? {
-    folder: 'stories',
-    maxDimensions: { width: 1080, height: 1920 },
-    maxSizeMB: 15,
-    quality: 86,
-  },
 };
 
 export interface StepMeta {
@@ -215,7 +197,7 @@ export function buildCodeScenarios(image: UploadedImageData, opts: ScenarioOptio
       id: 'animated-image',
       label: 'AnimatedImage',
       filename: animatedSegments[fw].filename,
-      summary: 'Imagine-Global settle reveal with zero layout shift',
+      summary: 'Smooth settle reveal with zero layout shift',
       steps: animatedSteps,
     },
     animatedSegments[fw].segments,
@@ -223,31 +205,36 @@ export function buildCodeScenarios(image: UploadedImageData, opts: ScenarioOptio
 
   const routeFilename =
     fw === 'vue'
-      ? 'server/api/upload.post.ts'
+      ? 'server/api/upload.ts'
       : fw === 'angular'
         ? 'server/upload.route.ts'
         : fw === 'react-native'
           ? 'app/api/upload+api.ts'
           : 'app/api/upload/route.ts';
 
+  const routeHandlerSegment =
+    fw === 'vue'
+      ? `const handler = createUploadHttpHandler({\n  uploader,\n  maxBodyBytes: 15 * 1024 * 1024,\n  // Replace with real session verification + per-user delete ownership check\n  authorize: async ({ request }) => Boolean(request.headers.get('cookie')),\n  onError: (err, ctx) => console.error(\`[upload:\${ctx.action}]\`, err),\n});\n\nexport default defineEventHandler((event) =>\n  event.method === 'DELETE' ? handler.DELETE(toWebRequest(event)) : handler.POST(toWebRequest(event)),\n);`
+      : `export const { POST, DELETE } = createUploadHttpHandler({\n  uploader,\n  maxBodyBytes: 15 * 1024 * 1024,\n  // Replace with real session verification + per-user delete ownership check\n  authorize: async ({ request }) => Boolean(request.headers.get('cookie')),\n  allowClientOverrides: { folder: true, quality: true, format: true, dimensions: true, aspectRatio: true },\n  onError: (err, ctx) => console.error(\`[upload:\${ctx.action}]\`, err),\n});`;
+
   const route = assemble(
     {
       id: 'upload-route',
       label: 'Upload route',
       filename: routeFilename,
-      summary: 'Hardened Sharp pipeline + smart aspect crop + variants',
+      summary: 'Hardened v2.3 Sharp pipeline + transform cache + smart crop',
       steps: [
-        { title: 'Storage', reflects: 'Pick where files live — LocalFS, S3, R2, or Supabase share the same adapter contract.' },
-        { title: 'Presets & Crop', reflects: `Runs Sharp with "${opts.preset}" (incl. 1:1 square, 4:5 portrait, 9:16 story attention crop) + variantWidths.` },
-        { title: 'Sniff & Optimize', reflects: `Magic-byte format sniff → ${kb(image.originalSize ?? image.size)} in → ${kb(image.size)} ${image.format.toUpperCase()} + single-decode LQIP/BlurHash.` },
-        { title: 'Secure Handler', reflects: 'Context-aware authorize({ action, request }) + explicit allowClientOverrides protect your bucket.' },
+        { title: 'Storage', reflects: 'Pick where files live — LocalFS, S3, R2, or Supabase share the same adapter contract + migrateStorage.' },
+        { title: 'Presets & Cache', reflects: `Runs Sharp with "${opts.preset}" (incl. 1:1, 4:5, 9:16 smart crop), SHA-256 dedupe & memory transform cache.` },
+        { title: 'Sniff & Optimize', reflects: `Magic-byte sniff → ${kb(image.originalSize ?? image.size)} in → ${kb(image.size)} ${image.format.toUpperCase()} + single-decode LQIP/BlurHash.` },
+        { title: 'Secure Handler', reflects: 'Fail-closed authorize({ action, request }), maxBodyBytes streaming guard & structured onError logging.' },
       ],
     },
     [
-      `import { defineUploadPresets, STANDARD_PRESETS } from '${PKG.name}';\nimport { createImageUploader, createUploadHttpHandler } from '${PKG.name}/server';\nimport { createLocalFsStorageAdapter } from '${PKG.name}/storage';\n\nconst storage = createLocalFsStorageAdapter({\n  rootDir: './public/uploads',\n  baseUrl: '/uploads',\n});\n`,
-      `\nconst uploader = createImageUploader({\n  storage,\n  defaultBucket: 'media',\n  deduplicateByHash: true, // SHA-256 content-hash deduplication\n  presets: defineUploadPresets({\n    ...STANDARD_PRESETS, // includes square (1:1), portrait (4:5), story (9:16)\n    hero: { ...STANDARD_PRESETS.hero, variantWidths: [640, 1024, 1920] },\n  }),\n});\n`,
-      `\n// Magic-byte sniff → EXIF rotate → smart attention crop → AVIF/WebP size-guard → LQIP + variants\n`,
-      `export const { POST, DELETE } = createUploadHttpHandler({\n  uploader,\n  authorize: ({ action, request }) => Boolean(request.headers.get('cookie')),\n  allowClientOverrides: { folder: true, quality: true, format: true, dimensions: true, aspectRatio: true },\n});`,
+      `${fw === 'vue' ? "import { defineEventHandler, toWebRequest } from 'h3';\n" : ''}import { defineUploadPresets, STANDARD_PRESETS } from '${PKG.name}';\nimport { createImageUploader, createMemoryTransformCache, createUploadHttpHandler } from '${PKG.name}/server';\nimport { createLocalFsStorageAdapter } from '${PKG.name}/storage';\n\nconst storage = createLocalFsStorageAdapter({\n  rootDir: './public/uploads',\n  baseUrl: '/uploads',\n});\n`,
+      `\nconst uploader = createImageUploader({\n  storage,\n  defaultBucket: 'media',\n  deduplicateByHash: true, // SHA-256 content-hash deduplication\n  transformCache: createMemoryTransformCache({ maxEntries: 100 }),\n  presets: defineUploadPresets({\n    ...STANDARD_PRESETS, // includes square (1:1), portrait (4:5), story (9:16)\n    hero: { ...STANDARD_PRESETS.hero, variantWidths: [640, 1024, 1920] },\n  }),\n});\n`,
+      `\n// Magic-byte sniff → EXIF rotate → smart crop → AVIF/WebP size-guard → LQIP + variants\n`,
+      routeHandlerSegment,
     ],
   );
 
