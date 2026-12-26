@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "img-upload-kit/styles.css";
 
 @font-face {
   font-family: 'Cairo';
@@ -92,15 +91,10 @@ body {
 /* ---------- Glowing brand mark ---------- */
 .brand-mark {
   filter: drop-shadow(0 0 6px var(--bws-glow)) drop-shadow(0 0 18px var(--bws-glow-soft));
-  animation: brand-pulse 4s ease-in-out infinite;
   transition: transform 300ms ease;
 }
 @media (hover: hover) {
   .brand-link:hover .brand-mark { transform: scale(1.06); }
-}
-@keyframes brand-pulse {
-  0%, 100% { filter: drop-shadow(0 0 5px var(--bws-glow)) drop-shadow(0 0 14px var(--bws-glow-soft)); }
-  50% { filter: drop-shadow(0 0 10px var(--bws-glow)) drop-shadow(0 0 28px var(--bws-glow)); }
 }
 
 /* ---------- Viewport blueprint grid that lights up under the cursor ---------- */
@@ -200,5 +194,5 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .brand-mark, .animate-sweep, .code-view .typing-caret { animation: none; }
+  .animate-sweep, .code-view .typing-caret { animation: none; }
 }

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useInView } from 'motion/react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { useInView } from './hooks/useInView';
 import type { StandardPresetName, UploadedImageData } from 'img-upload-kit';
 import { ImageUploadProvider } from 'img-upload-kit/react';
 import { Toaster } from 'sonner';
@@ -55,8 +55,7 @@ export function App() {
   });
 
   usePointerGlow();
-  const stage = useRef<HTMLDivElement>(null);
-  const stageVisible = useInView(stage);
+  const [stage, stageVisible] = useInView();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -177,76 +176,81 @@ export function App() {
       <main className="mx-auto max-w-7xl px-4 sm:px-6">
         <Hero activeImage={image} />
 
-        <section id="studio" className="scroll-mt-28 space-y-5 pt-6 lg:scroll-mt-20">
-          <SectionHeading
-            eyebrow="Code studio"
-            title="Watch the code write itself"
-            text="Switch between React, Vue, Angular, and React Native — each step lights up the lines that matter and shows what they change on the right."
-          />
-          <div className="rounded-2xl border border-line bg-surface/60 p-4 backdrop-blur">
-            <SourcePicker
-              entries={entries}
-              activeId={activeEntry.id}
-              onSelect={handleSelectEntry}
-              onUploaded={handleUploaded}
-              preset={settings.preset}
-              onChangePreset={(preset) => setSettings((s) => ({ ...s, preset }))}
+        <Suspense fallback={null}>
+          <section id="studio" className="scroll-mt-28 space-y-5 pt-6 lg:scroll-mt-20">
+            <SectionHeading
+              eyebrow="Code studio"
+              title="Watch the code write itself"
+              text="Switch between React, Vue, Angular, and React Native — each step lights up the lines that matter and shows what they change on the right."
             />
-          </div>
-          <StepTimeline scenario={scenario} focusStep={progress.step} completed={progress.completed} onJump={handleJump} />
-          <div ref={stage} className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <AnimatedCodeEditor
-              scenarios={scenarios}
-              scenario={scenario}
-              onSelectScenario={handleSelectScenario}
-              framework={settings.framework}
-              onChangeFramework={handleChangeFramework}
-              visible={stageVisible}
-              restartKey={restartKey}
-              jumpRequest={jumpRequest}
-              onProgress={handleProgress}
+            <div className="rounded-2xl border border-line bg-surface/60 p-4 backdrop-blur">
+              <SourcePicker
+                entries={entries}
+                activeId={activeEntry.id}
+                onSelect={handleSelectEntry}
+                onUploaded={handleUploaded}
+                preset={settings.preset}
+                onChangePreset={(preset) => setSettings((s) => ({ ...s, preset }))}
+              />
+            </div>
+            <StepTimeline scenario={scenario} focusStep={progress.step} completed={progress.completed} onJump={handleJump} />
+            <div ref={stage} className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+              <AnimatedCodeEditor
+                scenarios={scenarios}
+                scenario={scenario}
+                onSelectScenario={handleSelectScenario}
+                framework={settings.framework}
+                onChangeFramework={handleChangeFramework}
+                visible={stageVisible}
+                restartKey={restartKey}
+                jumpRequest={jumpRequest}
+                onProgress={handleProgress}
+              />
+              <LiveOutputStage
+                scenario={scenario}
+                completed={progress.completed}
+                image={image}
+                settings={settings}
+                onChangeSettings={(patch) => {
+                  setSettings((s) => ({ ...s, ...patch }));
+                  setJumpRequest({ step: 4, nonce: Date.now() });
+                }}
+                onEnsureStep4={() => setJumpRequest({ step: 4, nonce: Date.now() })}
+                onUploaded={handleUploaded}
+              />
+            </div>
+          </section>
+
+        </Suspense>
+
+        <Suspense fallback={null}>
+          <section id="lab" className="scroll-mt-20 space-y-6 pt-24">
+            <SectionHeading
+              eyebrow="Placeholder lab"
+              title="Four layers, one upload"
+              text="The server returns every layer below from a single upload. The browser paints the smallest one first and swaps up smoothly until the sharp asset is decoded."
             />
-            <LiveOutputStage
-              scenario={scenario}
-              completed={progress.completed}
-              image={image}
-              settings={settings}
-              onChangeSettings={(patch) => {
-                setSettings((s) => ({ ...s, ...patch }));
-                setJumpRequest({ step: 4, nonce: Date.now() });
-              }}
-              onEnsureStep4={() => setJumpRequest({ step: 4, nonce: Date.now() })}
-              onUploaded={handleUploaded}
+            <PlaceholderLab image={image} />
+          </section>
+
+          <section id="electron" className="scroll-mt-20 space-y-6 pt-24">
+            <SectionHeading
+              eyebrow="Electron SDK"
+              title="Add image uploads to a desktop app"
+              text="Choose your setup and run the command in an existing Electron app. Each image in a selection gets its own optimized file, edge color and tiny blur preview."
             />
-          </div>
-        </section>
+            <ElectronSetup />
+          </section>
 
-        <section id="lab" className="scroll-mt-20 space-y-6 pt-24">
-          <SectionHeading
-            eyebrow="Placeholder lab"
-            title="Four layers, one upload"
-            text="The server returns every layer below from a single upload. The browser paints the smallest one first and swaps up smoothly until the sharp asset is decoded."
-          />
-          <PlaceholderLab image={image} />
-        </section>
-
-        <section id="electron" className="scroll-mt-20 space-y-6 pt-24">
-          <SectionHeading
-            eyebrow="Electron SDK"
-            title="Add image uploads to a desktop app"
-            text="Choose your setup and run the command in an existing Electron app. Each image in a selection gets its own optimized file, edge color and tiny blur preview."
-          />
-          <ElectronSetup />
-        </section>
-
-        <section id="get-started" className="scroll-mt-20 space-y-6 pt-24">
-          <SectionHeading
-            eyebrow="Get started"
-            title="Three steps to ship it"
-            text="Works with React, Next.js, Vue 3 / Nuxt 4, Angular, React Native / Expo, Remix, Hono, and SvelteKit."
-          />
-          <GetStarted />
-        </section>
+          <section id="get-started" className="scroll-mt-20 space-y-6 pt-24">
+            <SectionHeading
+              eyebrow="Get started"
+              title="Three steps to ship it"
+              text="Works with React, Next.js, Vue 3 / Nuxt 4, Angular, React Native / Expo, Remix, Hono, and SvelteKit."
+            />
+            <GetStarted />
+          </section>
+        </Suspense>
       </main>
 
       <Footer />

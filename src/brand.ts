@@ -4,7 +4,7 @@ export const BRAND = {
   author: 'Mohamed Elsherbiny',
   site: 'https://www.buildwithsherbo.com/',
   github: 'https://github.com/MoElsherbiny',
-  logo: '/brand/logo-mark.png',
+  logo: '/brand/logo-mark-112.webp',
 } as const;
 
 /** The published npm package (import paths match the live unscoped npm package). */

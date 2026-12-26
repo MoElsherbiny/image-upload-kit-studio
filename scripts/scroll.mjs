@@ -80,6 +80,14 @@ try {
       });
       assert.equal(changes, 0, 'Idle glow should stop updating styles');
     }
+    // Exercise all three on-demand chunks after hydration.
+    const output = page.getByRole('region', { name: 'Live output' });
+    const examples = page.getByRole('tablist', { name: 'Examples' }).getByRole('tab');
+    await output.locator('img[data-state]').first().waitFor();
+    await examples.nth(1).click();
+    await output.getByText('Storage adapter', { exact: true }).waitFor();
+    await examples.nth(2).click();
+    await output.getByText('Paste (Ctrl+V)', { exact: true }).waitFor();
     assert.deepEqual(errors, []);
     console.log(`${width}px viewport passed with ${drift}px of section movement`);
     await page.close();

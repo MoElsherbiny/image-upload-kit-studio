@@ -107,7 +107,7 @@ export const AnimatedCodeEditor = memo(function AnimatedCodeEditor({
                   aria-selected={active}
                   onClick={() => onSelectScenario(s.id)}
                   className={`relative shrink-0 border-e border-white/5 px-2 sm:px-3.5 py-3 font-mono text-xs transition ${
-                    active ? 'bg-[#0b0f19] text-white' : 'text-slate-500 hover:text-slate-300'
+                    active ? 'bg-[#0b0f19] text-white' : 'text-slate-400 hover:text-slate-300'
                   }`}
                 >
                   {s.filename.split('/').pop()}
@@ -191,7 +191,7 @@ export const AnimatedCodeEditor = memo(function AnimatedCodeEditor({
         />
       </div>
 
-      <div className="flex items-center gap-3 border-t border-white/5 px-4 py-2 font-mono text-[11px] text-slate-500">
+      <div className="flex items-center gap-3 border-t border-white/5 px-4 py-2 font-mono text-[11px] text-slate-400">
         <span className="truncate">{scenario.filename}</span>
         <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/5">
           <div

@@ -6,10 +6,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "test:scroll": "node scripts/scroll.mjs",
-    "test": "node scripts/examples.mjs && node scripts/verify.mjs",
+    "test": "node scripts/check-startup.mjs && node scripts/examples.mjs && node scripts/verify.mjs",
     "prepare:samples": "node scripts/prepare-samples.mjs"
   },
   "dependencies": {

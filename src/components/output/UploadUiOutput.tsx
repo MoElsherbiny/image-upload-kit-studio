@@ -1,3 +1,4 @@
+import 'img-upload-kit/styles.css';
 import { useEffect, useState } from 'react';
 import type { StandardPresetName, UploadedImageData } from 'img-upload-kit';
 import { AnimatedImage, SingleImageUpload } from 'img-upload-kit/react';

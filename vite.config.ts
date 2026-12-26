@@ -18,12 +18,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('/img-upload-kit/')) return 'kit';
-          if (!id.includes('node_modules')) return undefined;
-          if (id.includes('/motion/') || id.includes('/framer-motion/')) return 'motion';
-          if (id.includes('/lucide-react/') || id.includes('/blurhash/')) return 'kit';
-          if (id.includes('/shiki/') || id.includes('/@shikijs/')) return 'shiki';
-          return 'vendor';
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react-runtime';
         },
       },
     },
