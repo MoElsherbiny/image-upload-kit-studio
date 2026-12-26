@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { UploadedImageData } from 'img-upload-kit';
 import { ArrowRight, Check, Copy, Terminal } from 'lucide-react';
-import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { INSTALL_COMMANDS, PKG, type PackageManager } from '../brand';
 import { savingsPercent } from '../data/codeScenarios';
@@ -56,10 +55,7 @@ export function Hero({ activeImage }: HeroProps) {
 
   return (
     <section className="relative pt-14 pb-12 sm:pt-20">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+      <div
         className="mx-auto max-w-3xl text-center"
       >
         <a
@@ -82,14 +78,14 @@ export function Hero({ activeImage }: HeroProps) {
 
         <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
           Optimize uploads with Sharp, show a blur preview and extract colors in React, Vue, Angular or React Native.
-          Build offline image libraries with the <a href="#electron" className="text-accent hover:underline">Electron SDK</a>.
+          Build offline image libraries with the <a href="#electron" className="text-accent underline underline-offset-4">Electron SDK</a>.
           Pick a landscape or upload your own photo below and watch every layer respond live.
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 lg:flex-row">
           <a
             href="#studio"
-            className="inline-flex items-center gap-2 rounded-xl bg-accent-2 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-accent-2/25 transition hover:brightness-110"
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-accent-2/25 transition hover:brightness-110"
           >
             Watch it build
             <ArrowRight className="h-4 w-4" />
@@ -123,12 +119,9 @@ export function Hero({ activeImage }: HeroProps) {
             </button>
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      <motion.dl
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.15 }}
+      <dl
         className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4"
         aria-label="Live results for the selected image"
       >
@@ -144,7 +137,7 @@ export function Hero({ activeImage }: HeroProps) {
             <dd className="mt-0.5 font-mono text-[11px] text-muted">{stat.hint}</dd>
           </div>
         ))}
-      </motion.dl>
+      </dl>
     </section>
   );
 }

@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { StandardPresetName, UploadedImageData } from 'img-upload-kit';
 import { useSingleUpload } from 'img-upload-kit/headless';
-import confetti from 'canvas-confetti';
 import { Check, ImagePlus, Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { savingsPercent, STUDIO_PRESETS, type StudioPresetName } from '../data/codeScenarios';
@@ -63,7 +62,7 @@ export function SourcePicker({
                 aria-checked={preset === p}
                 onClick={() => onChangePreset(p)}
                 title={`${p}: max ${STUDIO_PRESETS[p]?.maxDimensions?.width ?? ''}×${STUDIO_PRESETS[p]?.maxDimensions?.height ?? ''}px`}
-                className={`rounded-md px-2 py-0.5 font-mono text-[11px] transition ${
+                className={`min-h-7 rounded-md px-2 py-1 font-mono text-[11px] transition ${
                   preset === p ? 'bg-surface text-accent shadow-sm ring-1 ring-line-strong' : 'text-muted hover:text-fg'
                 }`}
               >
@@ -148,7 +147,7 @@ function UploadTile({
       if (!data) return;
       const savings = savingsPercent(data);
       const label = lastFileNameRef.current ? humanizeFilename(lastFileNameRef.current) : data.altText || 'Your upload';
-      void confetti({ particleCount: 75, spread: 68, origin: { y: 0.35 }, colors: ['#38bdf8', '#3b82f6', '#a5f3fc'] });
+      void import('canvas-confetti').then(({ default: confetti }) => confetti({ disableForReducedMotion: true, particleCount: 75, spread: 68, origin: { y: 0.35 }, colors: ['#38bdf8', '#3b82f6', '#a5f3fc'] })).catch(() => undefined);
       toast.success(
         savings > 0
           ? `Optimized "${label}" to ${data.format.toUpperCase()} (−${savings}%)`
@@ -174,10 +173,12 @@ function UploadTile({
   }, [upload.error]);
 
   const inputProps = upload.getInputProps();
+  const label = upload.isUploading ? `Optimizing… ${Math.round(upload.progress)}%` : 'Upload your own';
+  const description = upload.error || `preset "${preset}" · ≤${presetConfig?.maxSizeMB ?? 15}MB`;
 
   return (
     <div
-      {...upload.getDropzoneProps({ 'aria-label': 'Upload your own image' })}
+      {...upload.getDropzoneProps({ 'aria-labelledby': 'upload-tile-caption' })}
       className={`relative flex shrink-0 cursor-pointer items-center gap-2.5 rounded-xl border border-dashed p-1.5 pe-3.5 transition ${
         upload.isDragging
           ? 'border-accent bg-accent/15 ring-2 ring-accent/30'
@@ -197,12 +198,12 @@ function UploadTile({
       <span className="flex h-11 w-14 items-center justify-center rounded-lg bg-accent/15 text-accent">
         {upload.isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
       </span>
-      <span className="flex flex-col">
+      <span id="upload-tile-caption" className="flex flex-col">
         <span className="text-xs font-semibold text-fg">
-          {upload.isUploading ? `Optimizing… ${Math.round(upload.progress)}%` : 'Upload your own'}
+          {label}
         </span>
         <span className="max-w-[11.5rem] truncate font-mono text-[10px] text-muted">
-          {upload.error || `preset "${preset}" · ≤${presetConfig?.maxSizeMB ?? 15}MB`}
+          {description}
         </span>
       </span>
     </div>

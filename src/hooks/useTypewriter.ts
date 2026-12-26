@@ -16,7 +16,6 @@ export function useTypewriter(scenario: CodeScenario, restartKey: number, visibl
   const [isPlaying, setIsPlaying] = useState(true);
   const [speed, setSpeed] = useState<TypingSpeed>(1);
   const [pinnedStep, setPinnedStep] = useState<Step | null>(null);
-  const [reducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const total = scenario.code.length;
   const done = typed >= total;
@@ -24,7 +23,7 @@ export function useTypewriter(scenario: CodeScenario, restartKey: number, visibl
   // Restart when the scenario tab changes or the user asks for a replay.
   useEffect(() => {
     setPinnedStep(null);
-    if (speed === 'instant' || reducedMotion) {
+    if (speed === 'instant' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setTyped(Number.MAX_SAFE_INTEGER);
       setIsPlaying(false);
     } else {

@@ -43,7 +43,7 @@ export const LANDSCAPE_SAMPLES: StudioImageEntry[] = [
           "width": 320,
           "height": 213,
           "url": "/samples/landscapes/preset-cover/glacial-mountain-peaks-320w.avif",
-          "size": 26613,
+          "size": 12413,
           "storagePath": "preset-cover/glacial-mountain-peaks-320w.avif"
         },
         {
@@ -98,7 +98,7 @@ export const LANDSCAPE_SAMPLES: StudioImageEntry[] = [
           "width": 320,
           "height": 213,
           "url": "/samples/landscapes/preset-hero/sahara-golden-dunes-320w.avif",
-          "size": 18317,
+          "size": 6069,
           "storagePath": "preset-hero/sahara-golden-dunes-320w.avif"
         },
         {
@@ -153,7 +153,7 @@ export const LANDSCAPE_SAMPLES: StudioImageEntry[] = [
           "width": 320,
           "height": 212,
           "url": "/samples/landscapes/preset-card/pacific-sunset-shore-320w.avif",
-          "size": 12136,
+          "size": 6184,
           "storagePath": "preset-card/pacific-sunset-shore-320w.avif"
         },
         {
@@ -208,7 +208,7 @@ export const LANDSCAPE_SAMPLES: StudioImageEntry[] = [
           "width": 320,
           "height": 214,
           "url": "/samples/landscapes/preset-cover/yosemite-dawn-valley-320w.avif",
-          "size": 19149,
+          "size": 8697,
           "storagePath": "preset-cover/yosemite-dawn-valley-320w.avif"
         },
         {

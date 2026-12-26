@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { UploadedImageData } from 'img-upload-kit';
-import { AlertTriangle, Eye, RefreshCw, SlidersHorizontal, Zap } from 'lucide-react';
+import { AlertTriangle, Code2, Eye, RefreshCw, SlidersHorizontal, Zap } from 'lucide-react';
 import { StepCaption } from './output/StepCaption';
 import type {
   CodeScenario,
@@ -12,9 +12,11 @@ import type {
   StudioAspectRatio,
   StudioPresetName,
 } from '../data/codeScenarios';
-import { ImageStageOutput, type NetworkDelay } from './output/ImageStageOutput';
-import { PipelineOutput } from './output/PipelineOutput';
-import { UploadUiOutput } from './output/UploadUiOutput';
+import type { NetworkDelay } from './output/ImageStageOutput';
+
+const ImageStageOutput = lazy(() => import('./output/ImageStageOutput').then(m => ({ default: m.ImageStageOutput })));
+const PipelineOutput = lazy(() => import('./output/PipelineOutput').then(m => ({ default: m.PipelineOutput })));
+const UploadUiOutput = lazy(() => import('./output/UploadUiOutput').then(m => ({ default: m.UploadUiOutput })));
 
 export interface PlaygroundSettings {
   duration: number;
@@ -107,6 +109,12 @@ export function LiveOutputStage({
     setReplayKey((k) => k + 1);
   };
 
+  const idlePreview = (
+    <div className="flex aspect-[16/10] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line bg-surface-2 text-muted">
+      <Code2 className="h-6 w-6" />
+      <span className="text-sm">Output appears as the code is written</span>
+    </div>
+  );
   const isImage = scenario.id === 'animated-image';
 
   return (
@@ -131,35 +139,38 @@ export function LiveOutputStage({
       </header>
 
       <div className="flex-1 p-4">
-        {isImage && (
-          <ImageStageOutput
-            image={image}
-            completed={completed}
-            duration={settings.duration}
-            showShimmer={settings.showShimmer}
-            placeholderMode={settings.placeholderMode}
-            objectFit={settings.objectFit}
-            revealScale={settings.revealScale}
-            colorPlaceholder={settings.colorPlaceholder}
-            priority={settings.priority}
-            simulateError={settings.simulateError}
-            aspectRatio={settings.aspectRatio}
-            onClearErrorSimulation={() => onChangeSettings({ simulateError: false })}
-            networkDelay={activeDelay}
-            replayKey={replayKey}
-          />
-        )}
-        {scenario.id === 'upload-route' && <PipelineOutput image={image} completed={completed} preset={settings.preset} />}
-        {scenario.id === 'upload-ui' && (
-          <UploadUiOutput
-            image={image}
-            completed={completed}
-            preset={settings.preset}
-            objectFit={settings.objectFit}
-            onUploaded={onUploaded}
-          />
-        )}
+        <Suspense fallback={idlePreview}>
+          {isImage && completed === 0 && idlePreview}
+          {isImage && completed > 0 && (
+            <ImageStageOutput
+              image={image}
+              completed={completed}
+              duration={settings.duration}
+              showShimmer={settings.showShimmer}
+              placeholderMode={settings.placeholderMode}
+              objectFit={settings.objectFit}
+              revealScale={settings.revealScale}
+              colorPlaceholder={settings.colorPlaceholder}
+              priority={settings.priority}
+              simulateError={settings.simulateError}
+              aspectRatio={settings.aspectRatio}
+              onClearErrorSimulation={() => onChangeSettings({ simulateError: false })}
+              networkDelay={activeDelay}
+              replayKey={replayKey}
+            />
+          )}
+          {scenario.id === 'upload-route' && <PipelineOutput image={image} completed={completed} preset={settings.preset} />}
+          {scenario.id === 'upload-ui' && (
+            <UploadUiOutput
+              image={image}
+              completed={completed}
+              preset={settings.preset}
+              objectFit={settings.objectFit}
+              onUploaded={onUploaded}
+            />
+          )}
 
+        </Suspense>
         <StepCaption scenario={scenario} completed={completed} />
       </div>
 

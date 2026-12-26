@@ -63,6 +63,12 @@ npm run preview
 
 ---
 
+## First paint
+
+The production build renders the initial page with React at build time. The browser hydrates that HTML and loads the example panels on demand. Use `npm run build` for deployments so the generated HTML includes the headings, section links and initial CSS. The Vite development server mounts the same components in an empty root.
+
+`npm test` checks the rendered sections and compressed startup budgets. `npm run test:scroll` also exercises the three code examples in Chrome.
+
 ## Scroll performance
 
 The browser check runs against the built site at mobile and desktop sizes. It verifies thumbnail selection, stable section positions, highlighting, offscreen pause and resume, and pointer movement while scrolling. The frame-rate threshold catches severe stalls on shared CI runners. Measure actual frame rates on the devices you support.

@@ -1,5 +1,4 @@
 import { Check } from 'lucide-react';
-import { motion } from 'motion/react';
 import type { CodeScenario, Step } from '../data/codeScenarios';
 
 interface StepTimelineProps {
@@ -46,10 +45,8 @@ export function StepTimeline({ scenario, focusStep, completed, onJump }: StepTim
                 </span>
               </span>
               {isWriting && (
-                <motion.span
-                  layoutId="step-writing-bar"
+                <span
                   className="absolute inset-x-0 bottom-0 h-0.5 bg-accent"
-                  transition={{ type: 'spring', stiffness: 400, damping: 35 }}
                 />
               )}
             </button>

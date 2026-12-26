@@ -1,8 +1,9 @@
+import 'img-upload-kit/styles.css';
 import { useEffect, useMemo, useState } from 'react';
 import type { UploadedImageData } from 'img-upload-kit';
 import { decodeBlurHashToDataURL, isBlurhashValid } from 'img-upload-kit/blur';
 import { AnimatedImage, createFallbackBlurSvg } from 'img-upload-kit/react';
-import { AlertTriangle, CheckCircle2, Code2, Layers, Loader2, RotateCcw, Zap } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Layers, Loader2, RotateCcw, Zap } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type {
   ColorPlaceholderMode,
@@ -127,13 +128,6 @@ export function ImageStageOutput(props: ImageStageOutputProps) {
         className={`relative overflow-hidden transition-all duration-300 ${ASPECT_FRAME_CLASSES[aspectRatio]}`}
         style={{ backgroundColor: completed >= 1 ? image.blurColor : undefined }}
       >
-        {completed === 0 && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 border-2 border-dashed border-line-strong bg-surface-2 text-muted">
-            <Code2 className="h-6 w-6" />
-            <span className="text-sm">Output appears as the code is written</span>
-          </div>
-        )}
-
         <AnimatePresence>
           {completed >= 2 && !(completed === 4 && arrived) && sources.preview && (
             <motion.img

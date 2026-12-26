@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { encodeLabPreview } from './lab-preview.mjs';
 import { fileURLToPath } from 'node:url';
 import { createImageUploader } from 'img-upload-kit/server';
 import { createLocalFsStorageAdapter } from 'img-upload-kit/storage';
@@ -72,6 +73,7 @@ async function main() {
         includeBlurHash: true,
       },
     );
+    await encodeLabPreview(buffer, data, path.join(rootDir, 'public'));
     const savings = data.originalSize
       ? Math.max(0, Math.round((1 - data.size / data.originalSize) * 100))
       : 0;
