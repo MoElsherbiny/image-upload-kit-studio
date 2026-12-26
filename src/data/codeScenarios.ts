@@ -110,7 +110,7 @@ export function buildCodeScenarios(image: UploadedImageData, opts: ScenarioOptio
   const colorPhLine = opts.colorPlaceholder === 'gradient' ? '      colorPlaceholder="gradient"\n' : '';
   const priorityLine = opts.priority ? '      priority\n' : '';
   const errorLines = opts.simulateError
-    ? '      fallbackSrc="/samples/landscapes/preset-cover/glacial-mountain-peaks.avif"\n      renderError={({ retry }) => <RetryOverlay onClick={retry} />}\n'
+    ? '      fallbackSrc="/samples/landscapes/preset-cover/glacial-mountain-peaks.avif"\n      renderError={({ retry }) => <button onClick={retry}>Retry</button>}\n'
     : '';
   const variantCount = image.variants?.length ?? 0;
 
@@ -149,7 +149,7 @@ export function buildCodeScenarios(image: UploadedImageData, opts: ScenarioOptio
     react: {
       filename: 'Hero.tsx',
       segments: [
-        `import { AnimatedImage } from '${PKG.name}/react';\n\nexport function Hero({ photo }) {\n  return (\n    <AnimatedImage\n      image={photo}\n      alt="${alt}"\n      blurColor="${image.blurColor}"\n${aspectLine}${colorPhLine}`,
+        `import type { UploadedImageData } from '${PKG.name}';\nimport { AnimatedImage } from '${PKG.name}/react';\n\nexport function Hero({ photo }: { photo: UploadedImageData }) {\n  return (\n    <AnimatedImage\n      image={photo}\n      alt="${alt}"\n      blurColor="${image.blurColor}"\n${aspectLine}${colorPhLine}`,
         placeholderLines,
         `${priorityLine}      showShimmer={${opts.showShimmer}}\n`,
         `      animationDuration={${opts.duration}}\n${scaleLine}${fitLine}${errorLines}      fill\n    />\n  );\n}`,
@@ -158,7 +158,7 @@ export function buildCodeScenarios(image: UploadedImageData, opts: ScenarioOptio
     vue: {
       filename: 'Hero.vue',
       segments: [
-        `<script setup lang="ts">\nimport { AnimatedImage } from '${PKG.name}/vue';\ndefineProps<{ photo: UploadedImageData }>();\n</script>\n\n<template>\n  <AnimatedImage\n    :image="photo"\n    alt="${alt}"\n    blur-color="${image.blurColor}"\n${aspect !== '16:10' ? `    aspect-ratio="${aspect}"\n` : ''}`,
+        `<script setup lang="ts">\nimport type { UploadedImageData } from '${PKG.name}';\nimport { AnimatedImage } from '${PKG.name}/vue';\ndefineProps<{ photo: UploadedImageData }>();\n</script>\n\n<template>\n  <AnimatedImage\n    :image="photo"\n    alt="${alt}"\n    blur-color="${image.blurColor}"\n${aspect !== '16:10' ? `    aspect-ratio="${aspect}"\n` : ''}`,
         useLqip
           ? `    :blur-data-url="photo.blurDataUrl"\n`
           : useHash
@@ -171,7 +171,7 @@ export function buildCodeScenarios(image: UploadedImageData, opts: ScenarioOptio
     angular: {
       filename: 'hero.component.ts',
       segments: [
-        `import { Component, ElementRef, Input, AfterViewInit, inject } from '@angular/core';\nimport { mountAnimatedImage } from '${PKG.name}/angular';\n\n@Component({ selector: 'app-hero', standalone: true, template: '' })\nexport class HeroComponent implements AfterViewInit {\n  @Input({ required: true }) photo!: UploadedImageData;\n  private el = inject(ElementRef<HTMLElement>);\n\n  ngAfterViewInit() {\n    mountAnimatedImage(this.el.nativeElement, {\n      image: this.photo,\n      alt: '${alt}',\n      blurColor: '${image.blurColor}',\n${aspect !== '16:10' ? `      aspectRatio: '${aspect}',\n` : ''}`,
+        `import type { UploadedImageData } from '${PKG.name}';\nimport { Component, ElementRef, Input, AfterViewInit, inject } from '@angular/core';\nimport { mountAnimatedImage } from '${PKG.name}/angular';\n\n@Component({ selector: 'app-hero', standalone: true, template: '' })\nexport class HeroComponent implements AfterViewInit {\n  @Input({ required: true }) photo!: UploadedImageData;\n  private el = inject(ElementRef<HTMLElement>);\n\n  ngAfterViewInit() {\n    mountAnimatedImage(this.el.nativeElement, {\n      image: this.photo,\n      alt: ${JSON.stringify(alt)},\n      blurColor: '${image.blurColor}',\n${aspect !== '16:10' ? `      aspectRatio: '${aspect}',\n` : ''}`,
         useLqip
           ? `      blurDataUrl: this.photo.blurDataUrl, // ${lqipBytes} B WebP LQIP\n`
           : useHash
@@ -184,7 +184,7 @@ export function buildCodeScenarios(image: UploadedImageData, opts: ScenarioOptio
     'react-native': {
       filename: 'HeroScreen.tsx',
       segments: [
-        `import { Image as ExpoImage } from 'expo-image';\nimport { AnimatedImage } from '${PKG.name}/react-native';\n\nexport function HeroScreen({ photo }) {\n  return (\n    <AnimatedImage\n      image={photo}\n      as={ExpoImage}\n      alt="${alt}"\n      blurColor="${image.blurColor}"\n${aspect !== '16:10' ? `      aspectRatio="${aspect}"\n` : ''}`,
+        `import type { UploadedImageData } from '${PKG.name}';\nimport { Image as ExpoImage } from 'expo-image';\nimport { AnimatedImage } from '${PKG.name}/react-native';\n\nexport function HeroScreen({ photo }: { photo: UploadedImageData }) {\n  return (\n    <AnimatedImage\n      image={photo}\n      as={ExpoImage}\n      alt="${alt}"\n      blurColor="${image.blurColor}"\n${aspect !== '16:10' ? `      aspectRatio="${aspect}"\n` : ''}`,
         placeholderLines,
         `      showShimmer={${opts.showShimmer}}\n`,
         `      animationDuration={${opts.duration}}\n      objectFit="${opts.objectFit}"\n    />\n  );\n}`,
@@ -214,8 +214,8 @@ export function buildCodeScenarios(image: UploadedImageData, opts: ScenarioOptio
 
   const routeHandlerSegment =
     fw === 'vue'
-      ? `const handler = createUploadHttpHandler({\n  uploader,\n  maxBodyBytes: 15 * 1024 * 1024,\n  // Replace with real session verification + per-user delete ownership check\n  authorize: async ({ request }) => Boolean(request.headers.get('cookie')),\n  onError: (err, ctx) => console.error(\`[upload:\${ctx.action}]\`, err),\n});\n\nexport default defineEventHandler((event) =>\n  event.method === 'DELETE' ? handler.DELETE(toWebRequest(event)) : handler.POST(toWebRequest(event)),\n);`
-      : `export const { POST, DELETE } = createUploadHttpHandler({\n  uploader,\n  maxBodyBytes: 15 * 1024 * 1024,\n  // Replace with real session verification + per-user delete ownership check\n  authorize: async ({ request }) => Boolean(request.headers.get('cookie')),\n  allowClientOverrides: { folder: true, quality: true, format: true, dimensions: true, aspectRatio: true },\n  onError: (err, ctx) => console.error(\`[upload:\${ctx.action}]\`, err),\n});`;
+      ? `const handler = createUploadHttpHandler({\n  uploader,\n  maxBodyBytes: 15 * 1024 * 1024,\n  // Verify the session and ownership before deletion.\n  authorize: verifyUploadPermission,\n  onError: (err, ctx) => console.error(\`[upload:\${ctx.action}]\`, err),\n});\n\nexport default defineEventHandler((event) =>\n  event.method === 'DELETE' ? handler.DELETE(toWebRequest(event)) : handler.POST(toWebRequest(event)),\n);`
+      : `export const { POST, DELETE } = createUploadHttpHandler({\n  uploader,\n  maxBodyBytes: 15 * 1024 * 1024,\n  // Verify the session and ownership before deletion.\n  authorize: verifyUploadPermission,\n  allowClientOverrides: { quality: true, format: true },\n  onError: (err, ctx) => console.error(\`[upload:\${ctx.action}]\`, err),\n});`;
 
   const route = assemble(
     {
@@ -231,8 +231,8 @@ export function buildCodeScenarios(image: UploadedImageData, opts: ScenarioOptio
       ],
     },
     [
-      `${fw === 'vue' ? "import { defineEventHandler, toWebRequest } from 'h3';\n" : ''}import { defineUploadPresets, STANDARD_PRESETS } from '${PKG.name}';\nimport { createImageUploader, createMemoryTransformCache, createUploadHttpHandler } from '${PKG.name}/server';\nimport { createLocalFsStorageAdapter } from '${PKG.name}/storage';\n\nconst storage = createLocalFsStorageAdapter({\n  rootDir: './public/uploads',\n  baseUrl: '/uploads',\n});\n`,
-      `\nconst uploader = createImageUploader({\n  storage,\n  defaultBucket: 'media',\n  deduplicateByHash: true, // SHA-256 content-hash deduplication\n  transformCache: createMemoryTransformCache({ maxEntries: 100 }),\n  presets: defineUploadPresets({\n    ...STANDARD_PRESETS, // includes square (1:1), portrait (4:5), story (9:16)\n    hero: { ...STANDARD_PRESETS.hero, variantWidths: [640, 1024, 1920] },\n  }),\n});\n`,
+      `${fw === 'vue' ? "import { defineEventHandler, toWebRequest } from 'h3';\n" : ''}import { verifyUploadPermission } from './auth';\nimport { defineUploadPresets, STANDARD_PRESETS } from '${PKG.name}';\nimport { createImageUploader, createMemoryTransformCache, createUploadHttpHandler } from '${PKG.name}/server';\nimport { createLocalFsStorageAdapter } from '${PKG.name}/storage';\n\nconst storage = createLocalFsStorageAdapter({\n  rootDir: './public/uploads',\n  baseUrl: '/uploads',\n});\n`,
+      `\nconst uploader = createImageUploader({\n  storage,\n  defaultBucket: 'media',\n  includeBlurHash: true,\n  transformCache: createMemoryTransformCache({ maxEntries: 100 }),\n  presets: defineUploadPresets({\n    ...STANDARD_PRESETS, // includes square (1:1), portrait (4:5), story (9:16)\n    hero: { ...STANDARD_PRESETS.hero, variantWidths: [640, 1024, 1920] },\n  }),\n});\n`,
       `\n// Magic-byte sniff → EXIF rotate → smart crop → AVIF/WebP size-guard → LQIP + variants\n`,
       routeHandlerSegment,
     ],
@@ -242,7 +242,7 @@ export function buildCodeScenarios(image: UploadedImageData, opts: ScenarioOptio
     react: {
       filename: 'CoverField.tsx',
       segments: [
-        `import { ImageUploadProvider, SingleImageUpload, MultiImageUpload, AnimatedImage } from '${PKG.name}/react';\nimport '${PKG.name}/styles.css';\n\nexport function CoverField() {\n  const [photo, setPhoto] = useState(initialPhoto);\n  const [gallery, setGallery] = useState(initialGallery);\n  return (\n    <ImageUploadProvider endpoint="/api/upload" locale="en">\n`,
+        `import type { UploadedImageData } from '${PKG.name}';\nimport { useState } from 'react';\nimport { ImageUploadProvider, SingleImageUpload, MultiImageUpload, AnimatedImage } from '${PKG.name}/react';\nimport '${PKG.name}/styles.css';\n\nexport function CoverField() {\n  const [photo, setPhoto] = useState<UploadedImageData | null>(null);\n  const [gallery, setGallery] = useState<UploadedImageData[]>([]);\n  return (\n    <ImageUploadProvider endpoint="/api/upload" locale="en">\n`,
         `      <SingleImageUpload\n        name="coverImage"\n        preset="${opts.preset}"\n        enablePaste\n        capture="environment"\n        value={photo}\n        onChange={setPhoto}\n      />\n`,
         `      <MultiImageUpload\n        mode="multiple"\n        preset="square"\n        reorderable\n        showCoverBadge\n        value={gallery}\n        onChange={setGallery}\n        onReorder={(ordered) => console.log('Cover:', ordered[0]?.url)}\n      />\n`,
         `      {photo && <AnimatedImage image={photo} priority showShimmer />}\n    </ImageUploadProvider>\n  );\n}`,
@@ -251,7 +251,7 @@ export function buildCodeScenarios(image: UploadedImageData, opts: ScenarioOptio
     vue: {
       filename: 'ProductGallery.vue',
       segments: [
-        `<script setup lang="ts">\nimport { ref } from 'vue';\nimport { provideImageUploadConfig, SingleImageUpload, MultiImageUpload, AnimatedImage } from '${PKG.name}/vue';\nimport '${PKG.name}/styles.css';\n\nprovideImageUploadConfig({ endpoint: '/api/upload', locale: 'en' });\nconst photo = ref(initialPhoto);\nconst gallery = ref(initialGallery);\n</script>\n`,
+        `<script setup lang="ts">\nimport type { UploadedImageData } from '${PKG.name}';\nimport { ref } from 'vue';\nimport { provideImageUploadConfig, SingleImageUpload, MultiImageUpload, AnimatedImage } from '${PKG.name}/vue';\nimport '${PKG.name}/styles.css';\n\nprovideImageUploadConfig({ endpoint: '/api/upload', locale: 'en' });\nconst photo = ref<UploadedImageData | null>(null);\nconst gallery = ref<UploadedImageData[]>([]);\n</script>\n`,
         `<template>\n  <SingleImageUpload\n    v-model="photo"\n    preset="${opts.preset}"\n  />\n`,
         `  <MultiImageUpload\n    v-model="gallery"\n    preset="square"\n    reorderable\n    show-cover-badge\n    @reorder="({ images }) => console.log('Cover:', images[0]?.url)"\n  />\n`,
         `  <AnimatedImage v-if="photo" :image="photo" priority show-shimmer />\n</template>`,
@@ -260,7 +260,7 @@ export function buildCodeScenarios(image: UploadedImageData, opts: ScenarioOptio
     angular: {
       filename: 'product-gallery.component.ts',
       segments: [
-        `import { Component, signal } from '@angular/core';\nimport { createSingleUpload, createMultiUpload, provideImageUploadConfig } from '${PKG.name}/angular';\n\n@Component({\n  selector: 'app-product-gallery',\n  standalone: true,\n  providers: [provideImageUploadConfig({ endpoint: '/api/upload', locale: 'en' })],\n  templateUrl: './product-gallery.component.html',\n})\nexport class ProductGalleryComponent {\n`,
+        `import type { UploadedImageData } from '${PKG.name}';\nimport { Component, signal } from '@angular/core';\nimport { createSingleUpload, createMultiUpload, provideImageUploadConfig } from '${PKG.name}/angular';\n\n@Component({\n  selector: 'app-product-gallery',\n  standalone: true,\n  providers: [provideImageUploadConfig({ endpoint: '/api/upload', locale: 'en' })],\n  templateUrl: './product-gallery.component.html',\n})\nexport class ProductGalleryComponent {\n  readonly activePhoto = signal<UploadedImageData | null>(null);\n`,
         `  readonly cover = createSingleUpload({\n    preset: '${opts.preset}',\n    onChange: (photo) => this.activePhoto.set(photo),\n  });\n  readonly coverAccessor = this.cover.toControlValueAccessor();\n`,
         `  readonly gallery = createMultiUpload({\n    preset: 'square',\n    reorderable: true,\n    onReorder: (ordered) => console.log('Primary Cover:', ordered[0]?.url),\n  });\n`,
         `  promoteToCover(index: number) {\n    this.gallery.setCover(index); // moves tile to index 0 (Cover)\n  }\n}`,
@@ -269,8 +269,8 @@ export function buildCodeScenarios(image: UploadedImageData, opts: ScenarioOptio
     'react-native': {
       filename: 'ProductGallery.tsx',
       segments: [
-        `import * as ImagePicker from 'expo-image-picker';\nimport { NativeImageUploadProvider, createExpoImagePickerAdapter, SingleImageUpload, MultiImageUpload, AnimatedImage } from '${PKG.name}/react-native';\n\nconst picker = createExpoImagePickerAdapter(ImagePicker); // auto HEIC -> JPEG\n\nexport function ProductGallery() {\n  const [photo, setPhoto] = useState(initialPhoto);\n  const [gallery, setGallery] = useState(initialGallery);\n  return (\n    <NativeImageUploadProvider endpoint="https://api.example.com/api/upload" picker={picker}>\n`,
-        `      <SingleImageUpload\n        preset="${opts.preset}"\n        enableCamera\n        value={photo}\n        onChange={setPhoto}\n      />\n`,
+        `import type { UploadedImageData } from '${PKG.name}';\nimport { useState } from 'react';\nimport * as ImagePicker from 'expo-image-picker';\nimport { NativeImageUploadProvider, createExpoImagePickerAdapter, SingleImageUpload, MultiImageUpload, AnimatedImage } from '${PKG.name}/react-native';\n\nconst picker = createExpoImagePickerAdapter(ImagePicker); // auto HEIC -> JPEG\n\nexport function ProductGallery() {\n  const [photo, setPhoto] = useState<UploadedImageData | null>(null);\n  const [gallery, setGallery] = useState<UploadedImageData[]>([]);\n  return (\n    <NativeImageUploadProvider endpoint="https://api.example.com/api/upload" picker={picker}>\n`,
+        `      <SingleImageUpload\n        preset="${opts.preset}"\n        value={photo}\n        onChange={setPhoto}\n      />\n`,
         `      <MultiImageUpload\n        preset="square"\n        reorderable\n        showCoverBadge\n        value={gallery}\n        onChange={setGallery}\n        onReorder={(ordered) => console.log('Cover:', ordered[0]?.url)}\n      />\n`,
         `      {photo && <AnimatedImage image={photo} aspectRatio="${aspect}" showShimmer />}\n    </NativeImageUploadProvider>\n  );\n}`,
       ],
