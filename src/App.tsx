@@ -175,7 +175,7 @@ export function App() {
       <main className="mx-auto max-w-7xl px-4 sm:px-6">
         <Hero activeImage={image} />
 
-        <section id="studio" className="scroll-mt-20 space-y-5 pt-6">
+        <section id="studio" className="scroll-mt-28 space-y-5 pt-6 lg:scroll-mt-20">
           <SectionHeading
             eyebrow="Code studio"
             title="Watch the code write itself"
@@ -192,7 +192,7 @@ export function App() {
             />
           </div>
           <StepTimeline scenario={scenario} focusStep={progress.step} completed={progress.completed} onJump={handleJump} />
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <AnimatedCodeEditor
               scenarios={scenarios}
               scenario={scenario}

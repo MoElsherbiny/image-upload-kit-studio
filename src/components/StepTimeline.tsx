@@ -24,7 +24,7 @@ export function StepTimeline({ scenario, focusStep, completed, onJump }: StepTim
               type="button"
               onClick={() => onJump(n)}
               aria-current={isFocus ? 'step' : undefined}
-              className={`relative flex w-full items-center gap-3 overflow-hidden rounded-xl border px-3 py-2.5 text-start transition ${
+              className={`relative flex h-full w-full items-center gap-1.5 overflow-hidden rounded-xl border px-2 sm:gap-3 sm:px-3 py-2.5 text-start transition ${
                 isFocus
                   ? 'border-accent/60 bg-accent/10'
                   : 'border-line bg-surface hover:border-line-strong'
@@ -41,7 +41,7 @@ export function StepTimeline({ scenario, focusStep, completed, onJump }: StepTim
                 <span className="block font-mono text-[10px] uppercase tracking-wider text-muted">
                   {isWriting ? 'writing…' : `Step ${n}`}
                 </span>
-                <span className={`block truncate text-sm font-semibold ${isFocus ? 'text-fg' : 'text-fg-2'}`}>
+                <span className={`block text-xs font-semibold sm:text-sm ${isFocus ? 'text-fg' : 'text-fg-2'}`}>
                   {meta.title}
                 </span>
               </span>

@@ -113,7 +113,7 @@ export function LiveOutputStage({
   return (
     <section
       data-glow-card
-      className="flex h-full flex-col rounded-2xl border border-line bg-surface shadow-xl shadow-black/10"
+      className="flex h-full min-w-0 flex-col rounded-2xl border border-line bg-surface shadow-xl shadow-black/10"
       aria-label="Live output"
     >
       <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
@@ -189,7 +189,7 @@ export function LiveOutputStage({
           <SlidersHorizontal className="h-3.5 w-3.5" /> Tweak it — the code updates live
         </p>
         {isImage ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Segmented label="Placeholder" value={settings.placeholderMode} options={MODES} onChange={(v) => { onChangeSettings({ placeholderMode: v, simulateError: false }); if (activeDelay === 0) setActiveDelay(800); setReplayKey((k) => k + 1); }} />
             <Segmented label="Network" value={activeDelay} options={DELAYS} onChange={(v) => { onEnsureStep4?.(); if (settings.simulateError) onChangeSettings({ simulateError: false }); setActiveDelay(v); setReplayKey((k) => k + 1); }} />
             <Segmented label="Aspect" value={settings.aspectRatio} options={ASPECT_RATIOS} onChange={(v) => { onChangeSettings({ aspectRatio: v, simulateError: false }); if (activeDelay === 'hold') setActiveDelay(800); }} />
@@ -251,7 +251,7 @@ export function LiveOutputStage({
                 onMouseUp={triggerReplay}
                 onTouchEnd={triggerReplay}
                 onKeyUp={triggerReplay}
-                className="h-1.5 flex-1 cursor-pointer accent-[var(--bws-accent)]"
+                className="h-1.5 min-w-0 flex-1 cursor-pointer accent-[var(--bws-accent)]"
                 aria-label="Crossfade duration"
               />
               <span className="w-14 text-end font-mono text-fg-2">{settings.duration}ms</span>
@@ -272,9 +272,9 @@ function Segmented<T extends string | number>(props: {
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="flex items-center gap-3 text-xs text-muted">
+    <div className="flex min-w-0 flex-col gap-1.5 text-xs text-muted sm:gap-2 xl:flex-row xl:items-center">
       <span className="w-16 shrink-0">{props.label}</span>
-      <div className="no-scrollbar flex flex-1 overflow-x-auto rounded-lg bg-surface-2 p-0.5" role="radiogroup" aria-label={props.label}>
+      <div className="flex min-w-0 flex-wrap xl:flex-1 rounded-lg bg-surface-2 p-0.5" role="radiogroup" aria-label={props.label}>
         {props.options.map((o) => (
           <button
             key={String(o.value)}

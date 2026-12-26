@@ -66,6 +66,6 @@ npm run preview
 
 - **Identity**: [buildwithsherbo](https://www.buildwithsherbo.com/)
 - **Author**: Mohamed Elsherbiny ([@MoElsherbiny](https://github.com/MoElsherbiny))
-- **Core Library**: [`img-upload-kit`](https://www.npmjs.com/package/img-upload-kit) v2.4.0 (`npx img-upload-kit@latest init`)
+- **Core Library**: [`img-upload-kit`](https://www.npmjs.com/package/img-upload-kit) v2.4.0 (`npx img-upload-kit@2.4.0 init`)
 
 Distributed under the [MIT License](./LICENSE).

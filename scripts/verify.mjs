@@ -9,6 +9,12 @@ import handler from '../api/upload.ts';
 const kit = JSON.parse(await readFile('node_modules/img-upload-kit/package.json','utf8'));
 const site = JSON.parse(await readFile('package.json','utf8'));
 assert.equal(site.version, kit.version);
+assert.equal(site.dependencies[kit.name], kit.version);
+const lock = JSON.parse(await readFile('package-lock.json', 'utf8'));
+const installed = lock.packages['node_modules/' + kit.name];
+assert.equal(installed.version, kit.version);
+assert.equal(installed.resolved, `https://registry.npmjs.org/${kit.name}/-/${kit.name}-${kit.version}.tgz`);
+assert.match(installed.integrity, /^sha512-/);
 const api = createServer(handler);
 const app = await preview({ preview: { host:'127.0.0.1', port:0, open:false } });
 try {

@@ -5,7 +5,7 @@ import { BrandLogo } from './BrandLogo';
 const STEPS = [
   {
     title: 'Scaffold with CLI',
-    code: `npx ${PKG.name}@${PKG.version} init\nnpx ${PKG.name} doctor`,
+    code: `npx ${PKG.name}@${PKG.version} init\nnpx ${PKG.name}@${PKG.version} doctor`,
   },
   {
     title: 'Wire the secure route',
@@ -19,14 +19,14 @@ const STEPS = [
 
 export function GetStarted() {
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       {STEPS.map((step, i) => (
-        <div key={step.title} data-glow-card className="rounded-2xl border border-line bg-surface p-5">
+        <div key={step.title} data-glow-card className="min-w-0 rounded-2xl border border-line bg-surface p-5">
           <div className="flex items-center gap-2.5">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent/15 font-mono text-xs font-semibold text-accent">{i + 1}</span>
             <h3 className="text-sm font-semibold text-fg">{step.title}</h3>
           </div>
-          <pre className="mt-3 overflow-x-auto rounded-lg bg-[#0b0f19] p-3 font-mono text-[11.5px] leading-5 text-sky-100">{step.code}</pre>
+          <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-[#0b0f19] p-3 font-mono text-[11.5px] leading-5 text-sky-100">{step.code}</pre>
         </div>
       ))}
     </div>
@@ -51,6 +51,8 @@ export function Footer() {
         </div>
         <nav className="flex flex-wrap items-center justify-center gap-5" aria-label="Project links">
           <a href={PKG.docs} target="_blank" rel="noreferrer" className={linkCls}><BookOpen className="h-4 w-4" /> Docs</a>
+          <a href={PKG.cli} target="_blank" rel="noreferrer" className={linkCls}>CLI</a>
+          <a href={PKG.desktop} target="_blank" rel="noreferrer" className={linkCls}>Electron</a>
           <a href={PKG.security} target="_blank" rel="noreferrer" className={linkCls}><ShieldCheck className="h-4 w-4" /> Security</a>
           <a href={PKG.releases} target="_blank" rel="noreferrer" className={linkCls}><Tag className="h-4 w-4" /> v{PKG.version}</a>
           <a href={PKG.npm} target="_blank" rel="noreferrer" className={linkCls}><Package className="h-4 w-4" /> npm</a>
