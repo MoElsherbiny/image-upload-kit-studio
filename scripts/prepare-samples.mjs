@@ -42,7 +42,6 @@ const SPECS = [
 ];
 
 async function main() {
-  await fs.rm(publicSamplesDir, { recursive: true, force: true });
   await fs.mkdir(publicSamplesDir, { recursive: true });
 
   const storage = createLocalFsStorageAdapter({
@@ -65,6 +64,8 @@ async function main() {
       { buffer, name: spec.file, type: 'image/jpeg' },
       {
         preset: spec.preset,
+        variantWidths: [128, 320, 640, 1024],
+        upsert: true,
         folder: 'preset-' + spec.preset,
         customFilename: spec.slug,
         altText: spec.altText,

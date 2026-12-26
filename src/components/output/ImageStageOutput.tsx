@@ -159,6 +159,7 @@ export function ImageStageOutput(props: ImageStageOutputProps) {
           >
             <AnimatedImage
               image={simulateError ? undefined : image}
+              sizes="(min-width: 1280px) 572px, (min-width: 1024px) 46vw, 94vw"
               src={simulateError ? '/__broken__/missing-landscape.avif' : image.url}
               alt={image.altText?.trim() || 'Optimized landscape'}
               blurDataUrl={sources.lqip}

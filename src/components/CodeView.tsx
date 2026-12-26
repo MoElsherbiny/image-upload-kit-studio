@@ -49,7 +49,7 @@ function PartialLine({ tokens, chars }: { tokens: ThemedToken[]; chars: number }
 export function CodeView({ lines, typed, showCaret, activeLines }: CodeViewProps) {
   const visible = lines.filter((line) => line.start <= typed);
   return (
-    <pre className="shiki">
+    <pre className="shiki" style={{ minHeight: `${lines.length}lh` }}>
       <code>
         {visible.map((line, i) => {
           const n = i + 1;

@@ -222,7 +222,7 @@ export function buildCodeScenarios(image: UploadedImageData, opts: ScenarioOptio
       id: 'upload-route',
       label: 'Upload route',
       filename: routeFilename,
-      summary: 'Hardened v2.3 Sharp pipeline + transform cache + smart crop',
+      summary: 'Hardened Sharp pipeline + transform cache + smart crop',
       steps: [
         { title: 'Storage', reflects: 'Pick where files live — LocalFS, S3, R2, or Supabase share the same adapter contract + migrateStorage.' },
         { title: 'Presets & Cache', reflects: `Runs Sharp with "${opts.preset}" (incl. 1:1, 4:5, 9:16 smart crop), SHA-256 dedupe & memory transform cache.` },

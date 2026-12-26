@@ -88,7 +88,11 @@ export function PlaceholderLab({ image }: PlaceholderLabProps) {
           <div className="relative aspect-[4/3] overflow-hidden" style={{ backgroundColor: image.blurColor }}>
             <img
               key={`${image.url}-${layer.name}-${image.blurColor}`}
+              srcSet={layer.src === image.url ? image.srcSet : undefined}
+              sizes="(min-width: 1280px) 296px, (min-width: 1024px) 24vw, (min-width: 640px) 48vw, 94vw"
               src={layer.src}
+              loading="lazy"
+              decoding="async"
               alt={`${layer.name} preview`}
               className={`h-full w-full ${layer.imgClass}`}
             />

@@ -1,10 +1,9 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import type { HighlighterCore } from 'shiki/core';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Check, Copy, Pause, Play, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import type { CodeScenario, DemoFramework, ScenarioId, Step } from '../data/codeScenarios';
 import { type TypingSpeed, useTypewriter } from '../hooks/useTypewriter';
-import { getHighlighter, tokenizeCode } from '../lib/highlighter';
+import { useHighlightedCode } from '../hooks/useHighlightedCode';
 import { CodeView } from './CodeView';
 
 export interface JumpRequest {
@@ -18,6 +17,7 @@ interface AnimatedCodeEditorProps {
   onSelectScenario: (id: ScenarioId) => void;
   framework: DemoFramework;
   onChangeFramework: (framework: DemoFramework) => void;
+  visible: boolean;
   restartKey: number;
   jumpRequest: JumpRequest | null;
   /** Fired only when the focused step or completed count changes — not per keystroke. */
@@ -50,24 +50,15 @@ export const AnimatedCodeEditor = memo(function AnimatedCodeEditor({
   onSelectScenario,
   framework,
   onChangeFramework,
+  visible,
   restartKey,
   jumpRequest,
   onProgress,
 }: AnimatedCodeEditorProps) {
-  const [highlighter, setHighlighter] = useState<HighlighterCore | null>(null);
   const [copied, setCopied] = useState(false);
-  const tw = useTypewriter(scenario, restartKey);
+  const tw = useTypewriter(scenario, restartKey, visible);
 
-  useEffect(() => {
-    let alive = true;
-    void getHighlighter().then((h) => alive && setHighlighter(h));
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  // Tokenize once per code change (option tweaks), not on every typed character.
-  const lines = useMemo(() => tokenizeCode(highlighter, scenario.code), [highlighter, scenario.code]);
+  const lines = useHighlightedCode(scenario.code, visible);
 
   const { jumpTo, step, completed } = tw;
   const handledJump = useRef<number | null>(null);
@@ -195,7 +186,7 @@ export const AnimatedCodeEditor = memo(function AnimatedCodeEditor({
         <CodeView
           lines={lines}
           typed={tw.typed}
-          showCaret={!tw.done}
+          showCaret={visible && tw.isPlaying && !tw.done}
           activeLines={scenario.stepLines[tw.step - 1]}
         />
       </div>

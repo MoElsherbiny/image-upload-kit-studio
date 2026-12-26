@@ -175,7 +175,7 @@ export function UploadUiOutput({ image, completed, preset, objectFit, onUploaded
                   style={{ backgroundColor: item.data.blurColor }}
                 >
                   <div className="relative aspect-[16/10] w-full overflow-hidden">
-                    <img src={item.data.url} alt={item.label} className="h-full w-full object-cover" />
+                    <img srcSet={item.data.srcSet} sizes="100px" src={item.data.url} decoding="async" alt={item.label} className="h-full w-full object-cover" />
                     <span
                       data-slot={isCover ? 'cover-badge' : undefined}
                       className={`absolute start-1.5 top-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold backdrop-blur ${
@@ -256,6 +256,7 @@ export function UploadUiOutput({ image, completed, preset, objectFit, onUploaded
           <AnimatedImage
             key={`${image.url}-${image.blurColor}`}
             image={image}
+            sizes="(min-width: 1280px) 572px, (min-width: 1024px) 46vw, 94vw"
             objectFit={objectFit}
             className={
               objectFit === 'contain' && image.width >= image.height * 0.95
