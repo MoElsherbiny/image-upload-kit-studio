@@ -1,67 +1,66 @@
 import { useEffect } from 'react';
 
-const FINE_POINTER = '(hover: hover) and (pointer: fine)';
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+const GLOW_MEDIA = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 
-/**
- * Drives two cursor effects (ported from the buildwithsherbo portfolio):
- * 1. `[data-glow-card]` elements get local `--mx` / `--my` for a border glow.
- * 2. The `.glow-backdrop` layer gets eased viewport `--mx` / `--my` / `--glow`.
- * Touch devices and reduced-motion users get the static design with no listeners.
- */
+/** Move one bounded layer. Never repaint a viewport-sized mask or poll an idle pointer. */
 export function usePointerGlow(): void {
   useEffect(() => {
-    if (!window.matchMedia(FINE_POINTER).matches) return;
-    const reduced = window.matchMedia(REDUCED_MOTION).matches;
-    const backdrop = document.querySelector<HTMLElement>('.glow-backdrop');
+    const media = window.matchMedia(GLOW_MEDIA);
+    const spot = document.querySelector<HTMLElement>('.glow-spot');
+    if (!spot) return;
 
-    const target = { x: 0, y: 0 };
-    const current = { x: 0, y: 0, glow: 0 };
-    let glowTarget = 0;
     let frame = 0;
-    let started = false;
+    let x = 0;
+    let y = 0;
+    let card: HTMLElement | null = null;
 
-    const tick = () => {
-      const ease = reduced ? 1 : 0.14;
-      current.x += (target.x - current.x) * ease;
-      current.y += (target.y - current.y) * ease;
-      current.glow += (glowTarget - current.glow) * 0.08;
-      if (backdrop) {
-        backdrop.style.setProperty('--mx', `${current.x.toFixed(1)}px`);
-        backdrop.style.setProperty('--my', `${current.y.toFixed(1)}px`);
-        backdrop.style.setProperty('--glow', current.glow.toFixed(3));
+    function draw() {
+      frame = 0;
+      const bounds = card?.getBoundingClientRect();
+      if (card && bounds) {
+        card.style.setProperty('--mx', `${x - bounds.left}px`);
+        card.style.setProperty('--my', `${y - bounds.top}px`);
       }
-      frame = requestAnimationFrame(tick);
-    };
-
-    const onMove = (event: PointerEvent) => {
-      target.x = event.clientX;
-      target.y = event.clientY;
-      glowTarget = 1;
-      if (!started) {
-        started = true;
-        current.x = target.x;
-        current.y = target.y;
-        frame = requestAnimationFrame(tick);
+      if (spot) {
+        spot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        spot.style.opacity = '1';
       }
-      const card = (event.target as Element | null)?.closest<HTMLElement>('[data-glow-card]');
-      if (card) {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-        card.style.setProperty('--my', `${event.clientY - rect.top}px`);
-      }
-    };
+    }
 
-    const onLeave = () => {
-      glowTarget = 0;
-    };
+    function move(event: PointerEvent) {
+      if (event.pointerType === 'touch') return;
+      x = event.clientX;
+      y = event.clientY;
+      card = event.target instanceof Element ? event.target.closest('[data-glow-card]') : null;
+      if (!frame) frame = requestAnimationFrame(draw);
+    }
 
-    document.addEventListener('pointermove', onMove, { passive: true });
-    document.documentElement.addEventListener('pointerleave', onLeave);
-    return () => {
+    function hide() {
       cancelAnimationFrame(frame);
-      document.removeEventListener('pointermove', onMove);
-      document.documentElement.removeEventListener('pointerleave', onLeave);
+      frame = 0;
+      card = null;
+      if (spot) spot.style.opacity = '0';
+    }
+
+    function detach() {
+      document.removeEventListener('pointermove', move);
+      document.documentElement.removeEventListener('pointerleave', hide);
+      window.removeEventListener('blur', hide);
+      hide();
+    }
+
+    function sync() {
+      if (!media.matches) return detach();
+      document.addEventListener('pointermove', move, { passive: true });
+      document.documentElement.addEventListener('pointerleave', hide);
+      window.addEventListener('blur', hide);
+    }
+
+    sync();
+    media.addEventListener('change', sync);
+    return () => {
+      media.removeEventListener('change', sync);
+      detach();
     };
   }, []);
 }

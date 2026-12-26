@@ -57,10 +57,15 @@ npm run dev
 ```bash
 npm run build
 npm test
+npm run test:scroll  # Uses locally installed Google Chrome
 npm run preview
 ```
 
 ---
+
+## Scroll performance
+
+The browser check runs against the built site at mobile and desktop sizes. It verifies thumbnail selection, stable section positions, highlighting, offscreen pause and resume, and pointer movement while scrolling. The frame-rate threshold catches severe stalls on shared CI runners. Measure actual frame rates on the devices you support.
 
 ## Author & Brand
 

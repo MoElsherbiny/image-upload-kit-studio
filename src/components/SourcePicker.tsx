@@ -96,7 +96,12 @@ export function SourcePicker({
                 style={{ backgroundColor: entry.data.blurColor }}
               >
                 <img
+                  srcSet={entry.data.srcSet}
+                  sizes="64px"
                   src={entry.data.url}
+                  width={64}
+                  height={44}
+                  decoding="async"
                   alt=""
                   className={`h-full w-full ${
                     entry.data.height > entry.data.width * 0.95 ? 'object-contain' : 'object-cover'

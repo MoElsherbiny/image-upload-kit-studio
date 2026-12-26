@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { UploadedImageData } from 'img-upload-kit';
 import { AlertTriangle, Eye, RefreshCw, SlidersHorizontal, Zap } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { StepCaption } from './output/StepCaption';
 import type {
   CodeScenario,
   ColorPlaceholderMode,
@@ -107,7 +107,6 @@ export function LiveOutputStage({
     setReplayKey((k) => k + 1);
   };
 
-  const reflects = completed > 0 ? scenario.steps[completed - 1] : null;
   const isImage = scenario.id === 'animated-image';
 
   return (
@@ -161,27 +160,7 @@ export function LiveOutputStage({
           />
         )}
 
-        <div className="mt-4 min-h-[3.5rem] rounded-xl bg-surface-2 px-4 py-3" aria-live="polite">
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={`${scenario.id}-${completed}-${image.url}-${settings.simulateError}-${settings.aspectRatio}`}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22 }}
-              className="text-sm leading-relaxed text-fg-2"
-            >
-              {reflects ? (
-                <>
-                  <span className="me-2 font-mono text-xs font-semibold text-accent">STEP {completed}</span>
-                  {reflects.reflects}
-                </>
-              ) : (
-                <span className="text-muted">{scenario.summary} — the result builds up as each step is written.</span>
-              )}
-            </motion.p>
-          </AnimatePresence>
-        </div>
+        <StepCaption scenario={scenario} completed={completed} />
       </div>
 
       <footer className="space-y-3 border-t border-line px-4 py-4">

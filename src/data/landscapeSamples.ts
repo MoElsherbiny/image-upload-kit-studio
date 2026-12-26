@@ -32,10 +32,36 @@ export const LANDSCAPE_SAMPLES: StudioImageEntry[] = [
       "preset": "cover",
       "folder": "preset-cover",
       "variants": [
-        { "width": 640, "height": 427, "url": "/samples/landscapes/preset-cover/glacial-mountain-peaks.avif?w=640", "size": 98420 },
-        { "width": 1024, "height": 683, "url": "/samples/landscapes/preset-cover/glacial-mountain-peaks.avif?w=1024", "size": 218640 }
+        {
+          "width": 128,
+          "height": 85,
+          "url": "/samples/landscapes/preset-cover/glacial-mountain-peaks-128w.avif",
+          "size": 5302,
+          "storagePath": "preset-cover/glacial-mountain-peaks-128w.avif"
+        },
+        {
+          "width": 320,
+          "height": 213,
+          "url": "/samples/landscapes/preset-cover/glacial-mountain-peaks-320w.avif",
+          "size": 26613,
+          "storagePath": "preset-cover/glacial-mountain-peaks-320w.avif"
+        },
+        {
+          "width": 640,
+          "height": 426,
+          "url": "/samples/landscapes/preset-cover/glacial-mountain-peaks-640w.avif",
+          "size": 93810,
+          "storagePath": "preset-cover/glacial-mountain-peaks-640w.avif"
+        },
+        {
+          "width": 1024,
+          "height": 683,
+          "url": "/samples/landscapes/preset-cover/glacial-mountain-peaks-1024w.avif",
+          "size": 222986,
+          "storagePath": "preset-cover/glacial-mountain-peaks-1024w.avif"
+        }
       ],
-      "srcSet": "/samples/landscapes/preset-cover/glacial-mountain-peaks.avif?w=640 640w, /samples/landscapes/preset-cover/glacial-mountain-peaks.avif?w=1024 1024w, /samples/landscapes/preset-cover/glacial-mountain-peaks.avif 1620w",
+      "srcSet": "/samples/landscapes/preset-cover/glacial-mountain-peaks-128w.avif 128w, /samples/landscapes/preset-cover/glacial-mountain-peaks-320w.avif 320w, /samples/landscapes/preset-cover/glacial-mountain-peaks-640w.avif 640w, /samples/landscapes/preset-cover/glacial-mountain-peaks-1024w.avif 1024w, /samples/landscapes/preset-cover/glacial-mountain-peaks.avif 1620w",
       "uploadedAt": "2026-10-31T16:13:10.705Z"
     }
   },
@@ -61,11 +87,36 @@ export const LANDSCAPE_SAMPLES: StudioImageEntry[] = [
       "preset": "hero",
       "folder": "preset-hero",
       "variants": [
-        { "width": 640, "height": 427, "url": "/samples/landscapes/preset-hero/sahara-golden-dunes.avif?w=640", "size": 68120 },
-        { "width": 1024, "height": 683, "url": "/samples/landscapes/preset-hero/sahara-golden-dunes.avif?w=1024", "size": 146800 },
-        { "width": 1920, "height": 1280, "url": "/samples/landscapes/preset-hero/sahara-golden-dunes.avif?w=1920", "size": 362100 }
+        {
+          "width": 128,
+          "height": 85,
+          "url": "/samples/landscapes/preset-hero/sahara-golden-dunes-128w.avif",
+          "size": 4044,
+          "storagePath": "preset-hero/sahara-golden-dunes-128w.avif"
+        },
+        {
+          "width": 320,
+          "height": 213,
+          "url": "/samples/landscapes/preset-hero/sahara-golden-dunes-320w.avif",
+          "size": 18317,
+          "storagePath": "preset-hero/sahara-golden-dunes-320w.avif"
+        },
+        {
+          "width": 640,
+          "height": 426,
+          "url": "/samples/landscapes/preset-hero/sahara-golden-dunes-640w.avif",
+          "size": 60791,
+          "storagePath": "preset-hero/sahara-golden-dunes-640w.avif"
+        },
+        {
+          "width": 1024,
+          "height": 683,
+          "url": "/samples/landscapes/preset-hero/sahara-golden-dunes-1024w.avif",
+          "size": 141515,
+          "storagePath": "preset-hero/sahara-golden-dunes-1024w.avif"
+        }
       ],
-      "srcSet": "/samples/landscapes/preset-hero/sahara-golden-dunes.avif?w=640 640w, /samples/landscapes/preset-hero/sahara-golden-dunes.avif?w=1024 1024w, /samples/landscapes/preset-hero/sahara-golden-dunes.avif?w=1920 1920w, /samples/landscapes/preset-hero/sahara-golden-dunes.avif 2160w",
+      "srcSet": "/samples/landscapes/preset-hero/sahara-golden-dunes-128w.avif 128w, /samples/landscapes/preset-hero/sahara-golden-dunes-320w.avif 320w, /samples/landscapes/preset-hero/sahara-golden-dunes-640w.avif 640w, /samples/landscapes/preset-hero/sahara-golden-dunes-1024w.avif 1024w, /samples/landscapes/preset-hero/sahara-golden-dunes.avif 2160w",
       "uploadedAt": "2026-10-31T16:13:12.960Z"
     }
   },
@@ -91,10 +142,36 @@ export const LANDSCAPE_SAMPLES: StudioImageEntry[] = [
       "preset": "card",
       "folder": "preset-card",
       "variants": [
-        { "width": 480, "height": 319, "url": "/samples/landscapes/preset-card/pacific-sunset-shore.avif?w=480", "size": 34200 },
-        { "width": 800, "height": 532, "url": "/samples/landscapes/preset-card/pacific-sunset-shore.avif?w=800", "size": 72400 }
+        {
+          "width": 128,
+          "height": 85,
+          "url": "/samples/landscapes/preset-card/pacific-sunset-shore-128w.avif",
+          "size": 2585,
+          "storagePath": "preset-card/pacific-sunset-shore-128w.avif"
+        },
+        {
+          "width": 320,
+          "height": 212,
+          "url": "/samples/landscapes/preset-card/pacific-sunset-shore-320w.avif",
+          "size": 12136,
+          "storagePath": "preset-card/pacific-sunset-shore-320w.avif"
+        },
+        {
+          "width": 640,
+          "height": 425,
+          "url": "/samples/landscapes/preset-card/pacific-sunset-shore-640w.avif",
+          "size": 43204,
+          "storagePath": "preset-card/pacific-sunset-shore-640w.avif"
+        },
+        {
+          "width": 1024,
+          "height": 681,
+          "url": "/samples/landscapes/preset-card/pacific-sunset-shore-1024w.avif",
+          "size": 99495,
+          "storagePath": "preset-card/pacific-sunset-shore-1024w.avif"
+        }
       ],
-      "srcSet": "/samples/landscapes/preset-card/pacific-sunset-shore.avif?w=480 480w, /samples/landscapes/preset-card/pacific-sunset-shore.avif?w=800 800w, /samples/landscapes/preset-card/pacific-sunset-shore.avif 1200w",
+      "srcSet": "/samples/landscapes/preset-card/pacific-sunset-shore-128w.avif 128w, /samples/landscapes/preset-card/pacific-sunset-shore-320w.avif 320w, /samples/landscapes/preset-card/pacific-sunset-shore-640w.avif 640w, /samples/landscapes/preset-card/pacific-sunset-shore-1024w.avif 1024w, /samples/landscapes/preset-card/pacific-sunset-shore.avif 1200w",
       "uploadedAt": "2026-10-31T16:13:14.172Z"
     }
   },
@@ -120,10 +197,36 @@ export const LANDSCAPE_SAMPLES: StudioImageEntry[] = [
       "preset": "cover",
       "folder": "preset-cover",
       "variants": [
-        { "width": 640, "height": 427, "url": "/samples/landscapes/preset-cover/yosemite-dawn-valley.avif?w=640", "size": 74900 },
-        { "width": 1024, "height": 683, "url": "/samples/landscapes/preset-cover/yosemite-dawn-valley.avif?w=1024", "size": 169200 }
+        {
+          "width": 128,
+          "height": 85,
+          "url": "/samples/landscapes/preset-cover/yosemite-dawn-valley-128w.avif",
+          "size": 4007,
+          "storagePath": "preset-cover/yosemite-dawn-valley-128w.avif"
+        },
+        {
+          "width": 320,
+          "height": 214,
+          "url": "/samples/landscapes/preset-cover/yosemite-dawn-valley-320w.avif",
+          "size": 19149,
+          "storagePath": "preset-cover/yosemite-dawn-valley-320w.avif"
+        },
+        {
+          "width": 640,
+          "height": 427,
+          "url": "/samples/landscapes/preset-cover/yosemite-dawn-valley-640w.avif",
+          "size": 69380,
+          "storagePath": "preset-cover/yosemite-dawn-valley-640w.avif"
+        },
+        {
+          "width": 1024,
+          "height": 683,
+          "url": "/samples/landscapes/preset-cover/yosemite-dawn-valley-1024w.avif",
+          "size": 170487,
+          "storagePath": "preset-cover/yosemite-dawn-valley-1024w.avif"
+        }
       ],
-      "srcSet": "/samples/landscapes/preset-cover/yosemite-dawn-valley.avif?w=640 640w, /samples/landscapes/preset-cover/yosemite-dawn-valley.avif?w=1024 1024w, /samples/landscapes/preset-cover/yosemite-dawn-valley.avif 1619w",
+      "srcSet": "/samples/landscapes/preset-cover/yosemite-dawn-valley-128w.avif 128w, /samples/landscapes/preset-cover/yosemite-dawn-valley-320w.avif 320w, /samples/landscapes/preset-cover/yosemite-dawn-valley-640w.avif 640w, /samples/landscapes/preset-cover/yosemite-dawn-valley-1024w.avif 1024w, /samples/landscapes/preset-cover/yosemite-dawn-valley.avif 1619w",
       "uploadedAt": "2026-10-31T16:13:17.289Z"
     }
   }

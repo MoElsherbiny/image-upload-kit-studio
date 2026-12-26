@@ -1,20 +1,4 @@
-import { createHighlighterCore, type HighlighterCore, type ThemedToken } from 'shiki/core';
-import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
-
-let highlighterPromise: Promise<HighlighterCore> | null = null;
-
-/**
- * Lazily creates a single fine-grained Shiki highlighter (TSX + one theme,
- * JS regex engine — no WASM, no extra grammars in the bundle) and reuses it.
- */
-export function getHighlighter(): Promise<HighlighterCore> {
-  highlighterPromise ??= createHighlighterCore({
-    themes: [import('shiki/themes/github-dark-default.mjs')],
-    langs: [import('shiki/langs/tsx.mjs')],
-    engine: createJavaScriptRegexEngine(),
-  });
-  return highlighterPromise;
-}
+import type { HighlighterCore, ThemedToken } from 'shiki/core';
 
 export interface CodeLine {
   tokens: ThemedToken[];

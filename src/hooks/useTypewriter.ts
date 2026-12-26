@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { type CodeScenario, type Step, stepForLength } from '../data/codeScenarios';
 
 export type TypingSpeed = 1 | 2 | 'instant';
@@ -11,14 +11,12 @@ const STEP_PAUSE_MS = 650;
  * Types a scenario's code character by character, pausing briefly at each
  * step boundary so the live output has time to visibly react.
  */
-export function useTypewriter(scenario: CodeScenario, restartKey: number) {
+export function useTypewriter(scenario: CodeScenario, restartKey: number, visible: boolean) {
   const [typed, setTyped] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [speed, setSpeed] = useState<TypingSpeed>(1);
   const [pinnedStep, setPinnedStep] = useState<Step | null>(null);
-  const reducedMotion = useRef(
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
+  const [reducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const total = scenario.code.length;
   const done = typed >= total;
@@ -26,7 +24,7 @@ export function useTypewriter(scenario: CodeScenario, restartKey: number) {
   // Restart when the scenario tab changes or the user asks for a replay.
   useEffect(() => {
     setPinnedStep(null);
-    if (speed === 'instant' || reducedMotion.current) {
+    if (speed === 'instant' || reducedMotion) {
       setTyped(Number.MAX_SAFE_INTEGER);
       setIsPlaying(false);
     } else {
@@ -37,7 +35,7 @@ export function useTypewriter(scenario: CodeScenario, restartKey: number) {
   }, [scenario.id, restartKey]);
 
   useEffect(() => {
-    if (!isPlaying || speed === 'instant') return;
+    if (!visible || !isPlaying || speed === 'instant') return;
     if (done) {
       setIsPlaying(false);
       return;
@@ -52,7 +50,7 @@ export function useTypewriter(scenario: CodeScenario, restartKey: number) {
       atBoundary ? STEP_PAUSE_MS : TICK_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [isPlaying, typed, total, done, speed, scenario.stepEnds]);
+  }, [visible, isPlaying, typed, total, done, speed, scenario.stepEnds]);
 
   const pinnedOffset =
     pinnedStep !== null ? (pinnedStep === 4 ? total : scenario.stepEnds[pinnedStep - 1]) : null;

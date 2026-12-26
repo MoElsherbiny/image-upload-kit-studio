@@ -1,6 +1,22 @@
 @import "tailwindcss";
 @import "img-upload-kit/styles.css";
 
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: optional;
+  src: url('@fontsource-variable/cairo/files/cairo-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: optional;
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+}
+
 /* Theme tokens — mirrored from the buildwithsherbo portfolio design system */
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -88,7 +104,7 @@ body {
 }
 
 /* ---------- Viewport blueprint grid that lights up under the cursor ---------- */
-.glow-backdrop { --mx: 50%; --my: 30%; --glow: 0; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.glow-backdrop { position: fixed; overflow: hidden; inset: 0; z-index: -1; pointer-events: none; }
 .glow-backdrop > div { position: absolute; inset: 0; }
 .glow-grid {
   background-image:
@@ -98,18 +114,16 @@ body {
   background-position: center top;
   mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 80%);
 }
-.glow-grid-lit {
-  opacity: calc(var(--glow) * 0.8);
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--bws-accent) 34%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--bws-accent) 34%, transparent) 1px, transparent 1px);
-  background-size: 64px 64px;
-  background-position: center top;
-  mask-image: radial-gradient(circle 240px at var(--mx) var(--my), #000 0%, transparent 100%);
+.glow-backdrop > .glow-spot {
+  inset: -260px auto auto -260px;
+  width: 520px;
+  height: 520px;
+  opacity: 0;
+  background: radial-gradient(circle, var(--bws-glow-soft), transparent 70%);
+  transition: opacity 180ms ease;
 }
-.glow-spot {
-  opacity: var(--glow);
-  background: radial-gradient(circle 300px at var(--mx) var(--my), color-mix(in srgb, var(--bws-accent) 6%, transparent), transparent 70%);
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .glow-spot { display: none; }
 }
 
 /* ---------- Glow cards: cursor-tracked gradient border + spotlight ---------- */
@@ -131,7 +145,7 @@ body {
   background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), var(--bws-glow-soft), transparent 50%);
   z-index: -1;
 }
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   [data-glow-card]:hover::before,
   [data-glow-card]:hover::after { opacity: 1; }
 }

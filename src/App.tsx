@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useInView } from 'motion/react';
 import type { StandardPresetName, UploadedImageData } from 'img-upload-kit';
 import { ImageUploadProvider } from 'img-upload-kit/react';
 import { Toaster } from 'sonner';
@@ -54,6 +55,8 @@ export function App() {
   });
 
   usePointerGlow();
+  const stage = useRef<HTMLDivElement>(null);
+  const stageVisible = useInView(stage);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -156,13 +159,12 @@ export function App() {
     <ImageUploadProvider endpoint="/api/upload" uploader={demoUploader} customDeleter={async () => { /* Gallery entries retain their previews. */ }} locale="en" requireAltText={false}>
       <div className="glow-backdrop" aria-hidden>
         <div className="glow-grid" />
-        <div className="glow-grid-lit" />
         <div className="glow-spot" />
       </div>
       {/* Ambient wash that follows the selected image's 4-edge color */}
       <div
-        className="pointer-events-none fixed inset-x-0 -top-48 -z-10 mx-auto h-[480px] max-w-5xl rounded-full opacity-25 blur-[120px] transition-colors duration-1000"
-        style={{ background: `radial-gradient(circle, ${image.blurColor}, transparent 70%)` }}
+        className="pointer-events-none fixed inset-x-0 -top-48 -z-10 mx-auto h-[480px] max-w-5xl rounded-full opacity-20"
+        style={{ background: `radial-gradient(ellipse, ${image.blurColor}, transparent 70%)` }}
         aria-hidden
       />
       <Toaster theme={theme} position="bottom-right" richColors />
@@ -192,13 +194,14 @@ export function App() {
             />
           </div>
           <StepTimeline scenario={scenario} focusStep={progress.step} completed={progress.completed} onJump={handleJump} />
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div ref={stage} className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <AnimatedCodeEditor
               scenarios={scenarios}
               scenario={scenario}
               onSelectScenario={handleSelectScenario}
               framework={settings.framework}
               onChangeFramework={handleChangeFramework}
+              visible={stageVisible}
               restartKey={restartKey}
               jumpRequest={jumpRequest}
               onProgress={handleProgress}
