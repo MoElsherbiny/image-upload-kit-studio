@@ -19,7 +19,12 @@ export function Hero({ activeImage }: HeroProps) {
   const savings = savingsPercent(activeImage);
 
   const copyInstall = async () => {
-    await navigator.clipboard.writeText(INSTALL_COMMANDS[pm]);
+    try {
+      await navigator.clipboard.writeText(INSTALL_COMMANDS[pm]);
+    } catch {
+      toast.error('Select the command and copy it manually.');
+      return;
+    }
     setCopied(true);
     toast.success('Install command copied');
     window.setTimeout(() => setCopied(false), 1600);
@@ -81,7 +86,7 @@ export function Hero({ activeImage }: HeroProps) {
           Pick a landscape or upload your own photo below and watch every layer respond live.
         </p>
 
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 lg:flex-row">
           <a
             href="#studio"
             className="inline-flex items-center gap-2 rounded-xl bg-accent-2 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-accent-2/25 transition hover:brightness-110"
@@ -90,15 +95,14 @@ export function Hero({ activeImage }: HeroProps) {
             <ArrowRight className="h-4 w-4" />
           </a>
 
-          <div className="flex items-center rounded-xl border border-line bg-surface p-1 shadow-sm">
-            <div className="flex" role="tablist" aria-label="Package manager">
+          <div className="flex max-w-full flex-col items-center rounded-xl border border-line bg-surface p-1 sm:flex-row shadow-sm">
+            <div className="flex" role="group" aria-label="Package manager">
               {(Object.keys(INSTALL_COMMANDS) as PackageManager[]).map((key) => (
                 <button
                   key={key}
                   type="button"
-                  role="tab"
-                  aria-selected={pm === key}
-                  onClick={() => setPm(key)}
+                  aria-pressed={pm === key}
+                  onClick={() => { setPm(key); setCopied(false); }}
                   className={`rounded-lg px-2.5 py-1.5 font-mono text-xs transition ${
                     pm === key ? 'bg-surface-3 text-fg' : 'text-muted hover:text-fg'
                   }`}
@@ -110,11 +114,11 @@ export function Hero({ activeImage }: HeroProps) {
             <button
               type="button"
               onClick={copyInstall}
-              className="ms-1 flex items-center gap-2 rounded-lg px-3 py-1.5 font-mono text-xs text-fg-2 transition hover:bg-surface-2"
+              className="flex max-w-full items-center gap-2 rounded-lg px-1 py-2 sm:ms-1 sm:px-3 font-mono text-xs text-fg-2 transition hover:bg-surface-2"
               aria-label={`Copy: ${INSTALL_COMMANDS[pm]}`}
             >
               <Terminal className="h-3.5 w-3.5 text-accent" />
-              <span className="hidden max-w-[17rem] truncate sm:inline">{INSTALL_COMMANDS[pm]}</span>
+              <span className="min-w-0 select-text break-words">{INSTALL_COMMANDS[pm]}</span>
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5 text-muted" />}
             </button>
           </div>
@@ -131,7 +135,7 @@ export function Hero({ activeImage }: HeroProps) {
         {stats.map((stat) => (
           <div key={stat.label} data-glow-card className="rounded-2xl border border-line bg-surface/80 px-4 py-3.5 text-start">
             <dt className="text-xs font-medium text-muted">{stat.label}</dt>
-            <dd className="mt-1 flex items-center gap-2 font-mono text-xl font-semibold text-fg">
+            <dd className="mt-1 flex items-center gap-1.5 font-mono text-base sm:gap-2 sm:text-xl font-semibold text-fg">
               {stat.swatch && (
                 <span className="h-4 w-4 rounded-full ring-1 ring-line-strong" style={{ backgroundColor: stat.swatch }} />
               )}

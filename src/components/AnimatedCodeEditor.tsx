@@ -82,7 +82,12 @@ export const AnimatedCodeEditor = memo(function AnimatedCodeEditor({
   }, [step, completed, onProgress]);
 
   const copy = async () => {
-    await navigator.clipboard.writeText(scenario.code);
+    try {
+      await navigator.clipboard.writeText(scenario.code);
+    } catch {
+      toast.error('Select the code and copy it manually.');
+      return;
+    }
     setCopied(true);
     toast.success(`Copied ${scenario.filename}`);
     window.setTimeout(() => setCopied(false), 1600);
@@ -94,8 +99,8 @@ export const AnimatedCodeEditor = memo(function AnimatedCodeEditor({
       aria-label="Animated code editor"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0e1321] ps-4 pe-2.5">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="flex shrink-0 gap-1.5" aria-hidden>
+        <div className="flex min-w-0 basis-full items-center gap-2 xl:flex-1">
+          <div className="hidden shrink-0 gap-1.5 sm:flex" aria-hidden>
             <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
             <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
             <span className="h-3 w-3 rounded-full bg-[#28c840]" />
@@ -110,7 +115,7 @@ export const AnimatedCodeEditor = memo(function AnimatedCodeEditor({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onSelectScenario(s.id)}
-                  className={`relative shrink-0 border-e border-white/5 px-3.5 py-3 font-mono text-xs transition ${
+                  className={`relative shrink-0 border-e border-white/5 px-2 sm:px-3.5 py-3 font-mono text-xs transition ${
                     active ? 'bg-[#0b0f19] text-white' : 'text-slate-500 hover:text-slate-300'
                   }`}
                 >
@@ -123,7 +128,7 @@ export const AnimatedCodeEditor = memo(function AnimatedCodeEditor({
         </div>
 
         <div
-          className="my-1.5 flex shrink-0 items-center rounded-lg border border-white/10 bg-white/[0.04] p-0.5"
+          className="my-1.5 flex max-w-full shrink-0 overflow-x-auto items-center rounded-lg border border-white/10 bg-white/[0.04] p-0.5"
           role="radiogroup"
           aria-label="Client framework"
         >
@@ -149,7 +154,7 @@ export const AnimatedCodeEditor = memo(function AnimatedCodeEditor({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-b border-white/5 px-2 py-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 px-2 py-1.5">
         <div className="flex items-center gap-1">
           {tw.isPlaying ? (
             <button type="button" onClick={tw.pause} className={ctrlBtn}>

@@ -14,21 +14,22 @@ const tag = 'v' + __KIT_VERSION__;
 export const PKG = {
   name: 'img-upload-kit',
   version: __KIT_VERSION__,
-  npm: 'https://www.npmjs.com/package/img-upload-kit',
+  npm: 'https://www.npmjs.com/package/img-upload-kit/v/' + __KIT_VERSION__,
   repo,
   docs: repo + '/tree/' + tag + '#readme',
   releases: repo + '/releases/tag/' + tag,
   security: repo + '/blob/' + tag + '/docs/SECURITY_GUIDE.md',
+  cli: repo + '/blob/' + tag + '/docs/CLI.md',
   desktop: repo + '/blob/' + tag + '/docs/ELECTRON.md',
   example: repo + '/tree/' + tag + '/examples/electron',
 } as const;
 
 export const INSTALL_COMMANDS = {
   cli: `npx ${PKG.name}@${PKG.version} init`,
-  npm: `npm i ${PKG.name}`,
-  pnpm: `pnpm add ${PKG.name}`,
-  yarn: `yarn add ${PKG.name}`,
-  bun: `bun add ${PKG.name}`,
+  npm: `npm i ${PKG.name}@${PKG.version}`,
+  pnpm: `pnpm add ${PKG.name}@${PKG.version}`,
+  yarn: `yarn add ${PKG.name}@${PKG.version}`,
+  bun: `bun add ${PKG.name}@${PKG.version}`,
 } as const;
 
 export type PackageManager = keyof typeof INSTALL_COMMANDS;

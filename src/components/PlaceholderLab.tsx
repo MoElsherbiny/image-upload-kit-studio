@@ -3,7 +3,7 @@ import type { UploadedImageData } from 'img-upload-kit';
 import { decodeBlurHashToDataURL, isBlurhashValid } from 'img-upload-kit/blur';
 import { createFallbackBlurSvg } from 'img-upload-kit/react';
 import { Copy } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { toast } from 'sonner';
 
 interface PlaceholderLabProps {
@@ -14,6 +14,7 @@ const bytesLabel = (n: number) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1
 
 /** Side-by-side view of every layer the server generates, smallest to largest. */
 export function PlaceholderLab({ image }: PlaceholderLabProps) {
+  const reducedMotion = useReducedMotion();
   const isPortraitOrSquare = image.width > 0 && image.height > image.width * 0.95;
 
   const layers = useMemo(() => {
@@ -64,8 +65,12 @@ export function PlaceholderLab({ image }: PlaceholderLabProps) {
 
   const copy = async (label: string, value: string) => {
     if (!value) return;
-    await navigator.clipboard.writeText(value);
-    toast.success(`${label} copied`);
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(`${label} copied`);
+    } catch {
+      toast.error('Clipboard access is unavailable.');
+    }
   };
 
   return (
@@ -74,7 +79,7 @@ export function PlaceholderLab({ image }: PlaceholderLabProps) {
         <motion.article
           key={layer.name}
           data-glow-card
-          initial={{ opacity: 0, y: 14 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.4, delay: i * 0.08 }}
