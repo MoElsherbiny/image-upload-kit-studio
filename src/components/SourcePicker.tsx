@@ -149,7 +149,7 @@ function UploadTile({
           ? `Optimized "${label}" to ${data.format.toUpperCase()} (−${savings}%)`
           : `Processed "${label}" (${data.format.toUpperCase()} · size-guarded)`,
         {
-          description: `${data.width}×${data.height} · 4-edge color ${data.blurColor} · LQIP & BlurHash ready`,
+          description: `${data.width}×${data.height} · 4-edge color ${data.blurColor} · LQIP${data.blurHash ? ' & BlurHash' : ''} ready`,
         },
       );
       onUploaded(data, { label, preset });

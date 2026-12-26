@@ -76,8 +76,8 @@ export function Hero({ activeImage }: HeroProps) {
         </h1>
 
         <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-          Zero runtime dependencies. Sharp AVIF/WebP optimization, presigned &amp; resumable uploads, instant 4-layer
-          blur-up placeholders, and ready-made upload UI for React, Vue, Angular, and React Native — in one package.
+          Optimize uploads with Sharp, show a blur preview and extract colors in React, Vue, Angular or React Native.
+          Build offline image libraries with the <a href="#electron" className="text-accent hover:underline">Electron SDK</a>.
           Pick a landscape or upload your own photo below and watch every layer respond live.
         </p>
 

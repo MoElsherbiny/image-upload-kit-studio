@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createImageUploader, createUploadHttpHandler } from 'img-upload-kit/server';
 import { createStorageAdapter } from 'img-upload-kit/storage';
@@ -7,28 +8,22 @@ interface CapturedAsset {
   contentType: string;
 }
 
-async function readBodyBuffer(req: IncomingMessage): Promise<Buffer> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) {
-    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-  }
-  return Buffer.concat(chunks);
-}
 
 /**
- * Stateless Serverless Function (`POST /api/upload` & `DELETE /api/upload`) for Vercel deployments.
+ * Stateless Serverless Function (`POST /api/upload`) for Vercel deployments.
  * Runs real Sharp AVIF/WebP optimization, size-guarding, WebP LQIP, BlurHash & 4-edge color extraction,
  * returning the optimized binary inline so stateless deployments render instant same-origin Blob URLs.
  */
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const method = req.method || 'GET';
-  if (method !== 'POST' && method !== 'DELETE') {
+  if (method !== 'POST') {
     res.statusCode = 405;
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({ error: 'Method not allowed' }));
     return;
   }
 
+  res.setHeader('Cache-Control', 'no-store');
   let latestCapture: CapturedAsset | null = null;
 
   const storage = createStorageAdapter({
@@ -67,16 +62,11 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const httpHandler = createUploadHttpHandler({
     uploader,
     maxBodyBytes: 15 * 1024 * 1024,
-    authorize: ({ action, request }) =>
-      (action === 'upload' || action === 'delete') && Boolean(request.url),
-    allowClientBucketOverride: true,
+    // The public demo can create temporary previews only.
+    authorize: ({ action }) => action === 'upload',
     allowClientOverrides: {
-      filename: true,
-      folder: true,
-      dimensions: true,
       format: true,
       quality: true,
-      aspectRatio: true,
     },
     onError: (error, ctx) => {
       console.error(`[studio:upload:${ctx.action}]`, error);
@@ -93,18 +83,18 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       else if (typeof v === 'string') headers.set(k, v);
     }
 
-    const bodyBuf = method === 'POST' ? await readBodyBuffer(req) : undefined;
-    const webReq = new Request(`${proto}://${host}${rawUrl}`, {
-      method,
-      headers,
-      body: bodyBuf ? new Uint8Array(bodyBuf) : undefined,
-    });
+    // Stream the incoming body so the SDK enforces maxBodyBytes during the read.
+    const init: RequestInit & { duplex: 'half' } = {
+      method: req.method, headers, duplex: 'half',
+      body: req.method === 'POST' ? Readable.toWeb(req) as ReadableStream<Uint8Array> : undefined,
+    };
+    const webReq = new Request(`${proto}://${host}${rawUrl}`, init);
 
-    const webRes = method === 'POST' ? await httpHandler.POST(webReq) : await httpHandler.DELETE(webReq);
+    const webRes = await httpHandler.POST(webReq);
     res.statusCode = webRes.status;
     res.setHeader('Content-Type', 'application/json');
 
-    if (method === 'POST' && webRes.ok && latestCapture) {
+    if (webRes.ok && latestCapture) {
       const payload = (await webRes.json()) as Record<string, unknown>;
       const captured: CapturedAsset = latestCapture;
       res.end(

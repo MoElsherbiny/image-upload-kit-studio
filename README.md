@@ -19,6 +19,12 @@ Instead of static documentation, it lets developers:
 
 ---
 
+## Electron desktop setup
+
+Open [the Electron section](https://upload-kit.buildwithsherbo.com/#electron) to generate an installation command for React, Vue, Angular or vanilla JavaScript. Choose local processing, an HTTPS backend or both. The preview option adds `--dry-run`. Run the command in your desktop app and follow the generated README to connect its entry points.
+
+The browser demonstrates the upload and placeholder pipeline. Native file storage and sync run in [the Electron example](https://github.com/MoElsherbiny/image-upload-kit/tree/v2.4.0/examples/electron). Read [the SDK guide](https://github.com/MoElsherbiny/image-upload-kit/blob/v2.4.0/docs/ELECTRON.md) for account isolation, permissions and packaging.
+
 ## Tech Stack
 
 - **Framework**: Vite 6 + React 19 + TypeScript
@@ -36,13 +42,13 @@ Instead of static documentation, it lets developers:
 git clone https://github.com/MoElsherbiny/image-upload-kit-studio.git
 cd image-upload-kit-studio
 
-# 2. Install dependencies
-npm install
+# 2. Install locked dependencies with Node 24
+npm ci
 
 # 3. (Optional) Re-generate static landscape samples via img-upload-kit/server
 npm run prepare:samples
 
-# 4. Start interactive studio (http://localhost:5173)
+# 4. Start interactive studio (http://127.0.0.1:5173)
 npm run dev
 ```
 
@@ -50,6 +56,7 @@ npm run dev
 
 ```bash
 npm run build
+npm test
 npm run preview
 ```
 
@@ -59,6 +66,6 @@ npm run preview
 
 - **Identity**: [buildwithsherbo](https://www.buildwithsherbo.com/)
 - **Author**: Mohamed Elsherbiny ([@MoElsherbiny](https://github.com/MoElsherbiny))
-- **Core Library**: [`img-upload-kit`](https://www.npmjs.com/package/img-upload-kit) v2.3.0 (`npx img-upload-kit@latest init`)
+- **Core Library**: [`img-upload-kit`](https://www.npmjs.com/package/img-upload-kit) v2.4.0 (`npx img-upload-kit@latest init`)
 
 Distributed under the [MIT License](./LICENSE).

@@ -1,5 +1,4 @@
 import {
-  type ImageVariant,
   STANDARD_PRESETS,
   type StandardPresetName,
   type UploadedImageData,
@@ -13,7 +12,6 @@ interface ServerUploadResponse extends UploadedImageData {
   error?: string;
 }
 
-const activeBlobUrls = new Set<string>();
 const uploadedLabels = new Map<string, string>();
 
 export function getUploadedFileLabel(url: string): string | undefined {
@@ -37,7 +35,7 @@ function base64ToBlobUrl(base64: string, mimeType: string): string {
     bytes[i] = binary.charCodeAt(i);
   }
   const url = URL.createObjectURL(new Blob([bytes], { type: mimeType }));
-  activeBlobUrls.add(url);
+
   return url;
 }
 
@@ -118,8 +116,8 @@ async function clientFallbackOptimize(
     const blurDataUrl = lqipCanvas.toDataURL('image/webp', 0.65);
 
     const finalUrl = URL.createObjectURL(finalBlob);
-    activeBlobUrls.add(finalUrl);
-    const { variants, srcSet } = buildClientVariants(finalUrl, width, height, finalBlob.size);
+
+
 
     return {
       url: finalUrl,
@@ -134,8 +132,6 @@ async function clientFallbackOptimize(
       size: finalBlob.size,
       originalSize: file.size,
       contentHash: `local-${Date.now().toString(36)}`,
-      variants,
-      srcSet,
       uploadedAt: new Date().toISOString(),
     };
   } finally {
@@ -143,23 +139,6 @@ async function clientFallbackOptimize(
   }
 }
 
-function buildClientVariants(
-  url: string,
-  width: number,
-  height: number,
-  size: number,
-): { variants?: ImageVariant[]; srcSet?: string } {
-  const targetWidths = [640, 1024, 1920].filter((w) => w < width);
-  if (targetWidths.length === 0) return {};
-  const variants: ImageVariant[] = targetWidths.map((w) => ({
-    width: w,
-    height: Math.max(1, Math.round((height / width) * w)),
-    url,
-    size: Math.max(4096, Math.round(size * Math.pow(w / width, 1.45))),
-  }));
-  const srcSet = [...variants.map((v) => `${v.url} ${v.width}w`), `${url} ${width}w`].join(', ');
-  return { variants, srcSet };
-}
 
 /**
  * Universal demo uploader:
@@ -179,11 +158,7 @@ export const demoUploader: CustomUploaderFn = async (file, options) => {
   formData.append('includeBlurHash', 'true');
   if (options.quality) formData.append('quality', String(options.quality));
   if (options.outputFormat) formData.append('outputFormat', options.outputFormat);
-  if (options.folder) formData.append('folder', options.folder);
-  if (options.bucket) formData.append('bucket', options.bucket);
-  if (options.customFilename) formData.append('customFilename', options.customFilename);
-  if (options.maxDimensions?.width) formData.append('maxWidth', String(options.maxDimensions.width));
-  if (options.maxDimensions?.height) formData.append('maxHeight', String(options.maxDimensions.height));
+
 
   const xhrResult = await new Promise<
     { ok: true; data: ServerUploadResponse } | { ok: false; status: number; message: string; aborted?: boolean }
@@ -196,7 +171,9 @@ export const demoUploader: CustomUploaderFn = async (file, options) => {
         resolve({ ok: false, status: 0, message: 'Upload cancelled', aborted: true });
         return;
       }
-      options.signal.addEventListener('abort', () => xhr.abort(), { once: true });
+      const abort = () => xhr.abort();
+      options.signal.addEventListener('abort', abort, { once: true });
+      xhr.onloadend = () => options.signal?.removeEventListener('abort', abort);
     }
 
     xhr.upload.onprogress = (evt) => {
@@ -241,22 +218,18 @@ export const demoUploader: CustomUploaderFn = async (file, options) => {
     const finalUrl = inlineBase64
       ? base64ToBlobUrl(inlineBase64, mimeType || `image/${cleanData.format}`)
       : cleanData.url;
-    const synth =
-      inlineBase64 || !cleanData.variants?.length
-        ? buildClientVariants(finalUrl, cleanData.width, cleanData.height, cleanData.size)
-        : { variants: cleanData.variants, srcSet: cleanData.srcSet };
     uploadedLabels.set(finalUrl, resolvedAlt);
     return {
       ...cleanData,
       url: finalUrl,
       altText: cleanData.altText?.trim() || resolvedAlt,
-      variants: synth.variants,
-      srcSet: synth.srcSet,
+      variants: inlineBase64 ? undefined : cleanData.variants,
+      srcSet: inlineBase64 ? undefined : cleanData.srcSet,
     };
   }
 
   // Real validation error (400/413/415/422) from Sharp server — surface directly to the user!
-  if (xhrResult.status >= 400 && xhrResult.status !== 404 && xhrResult.status !== 405) {
+  if (xhrResult.status !== 404 && xhrResult.status !== 405) {
     throw new Error(xhrResult.message);
   }
 

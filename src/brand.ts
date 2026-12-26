@@ -8,18 +8,23 @@ export const BRAND = {
 } as const;
 
 /** The published npm package (import paths match the live unscoped npm package). */
+declare const __KIT_VERSION__: string;
+const repo = 'https://github.com/MoElsherbiny/image-upload-kit';
+const tag = 'v' + __KIT_VERSION__;
 export const PKG = {
   name: 'img-upload-kit',
-  version: '2.3.0',
+  version: __KIT_VERSION__,
   npm: 'https://www.npmjs.com/package/img-upload-kit',
-  repo: 'https://github.com/MoElsherbiny/image-upload-kit',
-  docs: 'https://github.com/MoElsherbiny/image-upload-kit#readme',
-  releases: 'https://github.com/MoElsherbiny/image-upload-kit/releases/tag/v2.3.0',
-  security: 'https://github.com/MoElsherbiny/image-upload-kit/blob/main/docs/SECURITY_GUIDE.md',
+  repo,
+  docs: repo + '/tree/' + tag + '#readme',
+  releases: repo + '/releases/tag/' + tag,
+  security: repo + '/blob/' + tag + '/docs/SECURITY_GUIDE.md',
+  desktop: repo + '/blob/' + tag + '/docs/ELECTRON.md',
+  example: repo + '/tree/' + tag + '/examples/electron',
 } as const;
 
 export const INSTALL_COMMANDS = {
-  cli: `npx ${PKG.name}@latest init`,
+  cli: `npx ${PKG.name}@${PKG.version} init`,
   npm: `npm i ${PKG.name}`,
   pnpm: `pnpm add ${PKG.name}`,
   yarn: `yarn add ${PKG.name}`,

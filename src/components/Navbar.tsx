@@ -10,6 +10,7 @@ interface NavbarProps {
 const NAV_LINKS = [
   { href: '#studio', label: 'Code studio' },
   { href: '#lab', label: 'Placeholder lab' },
+  { href: '#electron', label: 'Electron' },
   { href: '#get-started', label: 'Get started' },
 ];
 
@@ -34,7 +35,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
           </a>
         </div>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Sections">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Sections">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}

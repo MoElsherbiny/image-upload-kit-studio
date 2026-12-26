@@ -5,11 +5,11 @@ import { BrandLogo } from './BrandLogo';
 const STEPS = [
   {
     title: 'Scaffold with CLI',
-    code: `npx ${PKG.name}@latest init\nnpx ${PKG.name} doctor`,
+    code: `npx ${PKG.name}@${PKG.version} init\nnpx ${PKG.name} doctor`,
   },
   {
     title: 'Wire the secure route',
-    code: `export const { POST, DELETE } = createUploadHttpHandler({\n  uploader,\n  maxBodyBytes: 15 * 1024 * 1024,\n  authorize: async ({ request }) => Boolean(request.headers.get('cookie')),\n});`,
+    code: `export const { POST, DELETE } = createUploadHttpHandler({\n  uploader,\n  maxBodyBytes: 15 * 1024 * 1024,\n  authorize: verifyUploadPermission, // your session and ownership check\n});`,
   },
   {
     title: 'Drop in the UI',

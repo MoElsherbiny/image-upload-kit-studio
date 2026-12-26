@@ -4,6 +4,7 @@ import { ImageUploadProvider } from 'img-upload-kit/react';
 import { Toaster } from 'sonner';
 import { AnimatedCodeEditor, type JumpRequest } from './components/AnimatedCodeEditor';
 import { Footer, GetStarted } from './components/Footer';
+import { ElectronSetup } from './components/ElectronSetup';
 import { Hero } from './components/Hero';
 import { LiveOutputStage, type PlaygroundSettings } from './components/LiveOutputStage';
 import { Navbar } from './components/Navbar';
@@ -152,7 +153,7 @@ export function App() {
   );
 
   return (
-    <ImageUploadProvider endpoint="/api/upload" uploader={demoUploader} locale="en" requireAltText={false}>
+    <ImageUploadProvider endpoint="/api/upload" uploader={demoUploader} customDeleter={async () => { /* Gallery entries retain their previews. */ }} locale="en" requireAltText={false}>
       <div className="glow-backdrop" aria-hidden>
         <div className="glow-grid" />
         <div className="glow-grid-lit" />
@@ -224,6 +225,15 @@ export function App() {
             text="The server returns every layer below from a single upload. The browser paints the smallest one first and swaps up smoothly until the sharp asset is decoded."
           />
           <PlaceholderLab image={image} />
+        </section>
+
+        <section id="electron" className="scroll-mt-20 space-y-6 pt-24">
+          <SectionHeading
+            eyebrow="Electron SDK"
+            title="Add image uploads to a desktop app"
+            text="Choose your setup and run the command in an existing Electron app. Each image in a selection gets its own optimized file, edge color and tiny blur preview."
+          />
+          <ElectronSetup />
         </section>
 
         <section id="get-started" className="scroll-mt-20 space-y-6 pt-24">

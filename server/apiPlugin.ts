@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import fs from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
@@ -64,13 +65,6 @@ const LANDSCAPE_SPECS: Array<{
   },
 ];
 
-async function readBodyBuffer(req: IncomingMessage): Promise<Buffer> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) {
-    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-  }
-  return Buffer.concat(chunks);
-}
 
 export function imageUploadKitServerPlugin(): Plugin {
   const store = new Map<string, StoredAsset>();
@@ -80,6 +74,7 @@ export function imageUploadKitServerPlugin(): Plugin {
     async upload({ bucket, path: filePath, data, contentType }) {
       const cleanPath = filePath.replace(/^\/+/, '');
       const key = `${bucket}/${cleanPath}`;
+      if (store.size >= 128) store.delete(store.keys().next().value!);
       store.set(key, {
         buffer: Buffer.from(data),
         contentType,
@@ -143,16 +138,11 @@ export function imageUploadKitServerPlugin(): Plugin {
   const httpHandler = createUploadHttpHandler({
     uploader,
     maxBodyBytes: 15 * 1024 * 1024,
-    authorize: ({ action, request }) =>
-      (action === 'upload' || action === 'delete') && Boolean(request.url),
-    allowClientBucketOverride: true,
+    // The public demo can create temporary previews only.
+    authorize: ({ action }) => action === 'upload',
     allowClientOverrides: {
-      filename: true,
-      folder: true,
-      dimensions: true,
       format: true,
       quality: true,
-      aspectRatio: true,
     },
     onError: (error, ctx) => {
       console.error(`[studio:dev:${ctx.action}]`, error);
@@ -206,7 +196,7 @@ export function imageUploadKitServerPlugin(): Plugin {
           }
           res.statusCode = 200;
           res.setHeader('Content-Type', item.contentType);
-          res.setHeader('Cache-Control', 'public, max-age=3600');
+          res.setHeader('Cache-Control', 'private, no-store');
           res.end(item.buffer);
           return;
         }
@@ -220,12 +210,12 @@ export function imageUploadKitServerPlugin(): Plugin {
             else if (typeof v === 'string') headers.set(k, v);
           }
 
-          const bodyBuf = req.method === 'POST' ? await readBodyBuffer(req) : undefined;
-          const webReq = new Request(fullUrl, {
-            method: req.method,
-            headers,
-            body: bodyBuf ? new Uint8Array(bodyBuf) : undefined,
-          });
+          // Stream the incoming body so the SDK enforces maxBodyBytes during the read.
+          const init: RequestInit & { duplex: 'half' } = {
+            method: req.method, headers, duplex: 'half',
+            body: req.method === 'POST' ? Readable.toWeb(req) as ReadableStream<Uint8Array> : undefined,
+          };
+          const webReq = new Request(fullUrl, init);
 
           const webRes =
             req.method === 'POST' ? await httpHandler.POST(webReq) : await httpHandler.DELETE(webReq);
